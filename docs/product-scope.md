@@ -24,9 +24,9 @@ manager:
 - Operation: one planned file-system change.
 - Backup: a restorable snapshot captured before write operations.
 
-## v0.1
+## v0.2
 
-v0.1 focuses on Codex project presets.
+v0.2 supports Codex and Claude Code project presets.
 
 Commands:
 
@@ -36,6 +36,7 @@ Commands:
 - `dotx show <name>`
 - `dotx use <name> --to codex`
 - `dotx use <name> --to codex --dry-run`
+- `dotx use <name> --to claude`
 - `dotx status`
 - `dotx undo`
 
@@ -46,18 +47,24 @@ Supported Codex project files:
 - `.codex/agents/reviewer.toml`
 - `.agents/skills/reviewer/SKILL.md`
 
-Out of scope for v0.1:
+Supported Claude Code project files:
+
+- `CLAUDE.md`
+- `.claude/settings.json`
+- `.claude/agents/reviewer.md`
+- `.claude/skills/reviewer/SKILL.md`
+
+Out of scope for v0.2:
 
 - community registry
 - global preset application
-- Claude Code and OpenCode writes
+- OpenCode writes
 - automatic hook/rule merge
 - executable plugin installation
 - release packaging
 
-## v0.2+
+## v0.3+
 
-- v0.2: Claude Code target, including `AGENTS.md` to `CLAUDE.md` bridge.
 - v0.3: OpenCode target, reusing `AGENTS.md` and `.agents/skills` when possible.
 - v0.4: Gemini CLI and GitHub Copilot CLI targets.
 - v0.5: merge and layering workflows for composing multiple presets.

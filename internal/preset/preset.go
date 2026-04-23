@@ -14,6 +14,7 @@ const PresetFileName = "preset.yaml"
 const (
 	StrategyMarkdownSection = "markdown-section"
 	StrategyTomlMerge       = "toml-merge"
+	StrategyJSONMerge       = "json-merge"
 	StrategyCopyFile        = "copy-file"
 	StrategyCopyDir         = "copy-dir"
 )

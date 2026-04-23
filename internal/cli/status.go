@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/bssm-oss/dotx/internal/status"
+	"github.com/bssm-oss/dotx/internal/target/claude"
 	"github.com/bssm-oss/dotx/internal/target/codex"
 	"github.com/bssm-oss/dotx/internal/ui"
 	"github.com/spf13/cobra"
@@ -51,6 +52,7 @@ func runStatus(cmd *cobra.Command, _ []string) error {
 func detectTargets(projectRoot string) []status.Target {
 	now := time.Now().UTC().Format(time.RFC3339)
 	codexDetection := codex.New().Detect(projectRoot)
+	claudeDetection := claude.New().Detect(projectRoot)
 	return []status.Target{
 		{
 			Name:      "codex",
@@ -58,7 +60,12 @@ func detectTargets(projectRoot string) []status.Target {
 			Reason:    codexDetection.Reason,
 			UpdatedAt: now,
 		},
-		{Name: "claude", Detected: false, Reason: "planned for v0.2", UpdatedAt: now},
+		{
+			Name:      "claude",
+			Detected:  claudeDetection.Available,
+			Reason:    claudeDetection.Reason,
+			UpdatedAt: now,
+		},
 		{Name: "opencode", Detected: false, Reason: "planned for v0.3", UpdatedAt: now},
 	}
 }

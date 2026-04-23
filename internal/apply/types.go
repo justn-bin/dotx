@@ -22,6 +22,7 @@ type Strategy string
 const (
 	MarkdownSectionStrategy Strategy = "markdown-section"
 	TOMLMergeStrategy       Strategy = "toml-merge"
+	JSONMergeStrategy       Strategy = "json-merge"
 	CopyFileStrategy        Strategy = "copy-file"
 	CopyDirStrategy         Strategy = "copy-dir"
 )

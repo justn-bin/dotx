@@ -36,8 +36,8 @@ Claude Code project scope destinations:
 
 - `CLAUDE.md`
 - `.claude/settings.json`
-- `.claude/skills/*/SKILL.md`
-- `.claude/agents/*.md`
+- `.claude/agents/reviewer.md`
+- `.claude/skills/reviewer/SKILL.md`
 
 ## v0.3 OpenCode
 

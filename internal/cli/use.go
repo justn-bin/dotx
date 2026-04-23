@@ -12,6 +12,7 @@ import (
 	"github.com/bssm-oss/dotx/internal/status"
 	"github.com/bssm-oss/dotx/internal/store"
 	"github.com/bssm-oss/dotx/internal/target"
+	"github.com/bssm-oss/dotx/internal/target/claude"
 	"github.com/bssm-oss/dotx/internal/target/codex"
 	"github.com/spf13/cobra"
 )
@@ -151,8 +152,10 @@ func targetFor(name string) (target.Target, error) {
 	switch strings.ToLower(strings.TrimSpace(name)) {
 	case "codex":
 		return codex.New(), nil
+	case "claude":
+		return claude.New(), nil
 	default:
-		return nil, fmt.Errorf("unsupported target %q (supported: codex)", name)
+		return nil, fmt.Errorf("unsupported target %q (supported: codex, claude)", name)
 	}
 }
 

@@ -68,6 +68,9 @@ func runPresetNew(cmd *cobra.Command, args []string) error {
 	if err := writeCodexPresetSources(presetDir, name); err != nil {
 		return err
 	}
+	if err := writeClaudePresetSources(presetDir, name); err != nil {
+		return err
+	}
 
 	fmt.Fprintf(cmd.OutOrStdout(), "Created preset: %s\n", name)
 	fmt.Fprintf(cmd.OutOrStdout(), "Path: %s\n", presetDir)
@@ -136,8 +139,8 @@ func sortedTargetNames(targets map[string]preset.Target) []string {
 func newCodexPreset(name string) preset.Preset {
 	return preset.Preset{
 		Name:        name,
-		Version:     "0.1.0",
-		Description: fmt.Sprintf("%s preset for Codex", name),
+		Version:     "0.2.0",
+		Description: fmt.Sprintf("%s preset for AI coding agents", name),
 		Targets: map[string]preset.Target{
 			"codex": {
 				Project: &preset.Scope{
@@ -165,6 +168,32 @@ func newCodexPreset(name string) preset.Preset {
 					},
 				},
 			},
+			"claude": {
+				Project: &preset.Scope{
+					Files: []preset.File{
+						{
+							Source:      "instructions/CLAUDE.md",
+							Destination: "CLAUDE.md",
+							Strategy:    preset.StrategyMarkdownSection,
+						},
+						{
+							Source:      "claude/settings.json",
+							Destination: ".claude/settings.json",
+							Strategy:    preset.StrategyJSONMerge,
+						},
+						{
+							Source:      "claude/agents/reviewer.md",
+							Destination: ".claude/agents/reviewer.md",
+							Strategy:    preset.StrategyCopyFile,
+						},
+						{
+							Source:      "skills/reviewer",
+							Destination: ".claude/skills/reviewer",
+							Strategy:    preset.StrategyCopyDir,
+						},
+					},
+				},
+			},
 		},
 	}
 }
@@ -175,6 +204,25 @@ func writeCodexPresetSources(presetDir string, name string) error {
 		filepath.Join("codex", "config.toml"):             defaultCodexConfig(name),
 		filepath.Join("codex", "agents", "reviewer.toml"): defaultCodexAgent(name),
 		filepath.Join("skills", "reviewer", "SKILL.md"):   defaultCodexSkill(name),
+	}
+
+	for relative, content := range files {
+		path := filepath.Join(presetDir, relative)
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			return err
+		}
+		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func writeClaudePresetSources(presetDir string, name string) error {
+	files := map[string]string{
+		filepath.Join("instructions", "CLAUDE.md"):       defaultClaudeInstructions(name),
+		filepath.Join("claude", "settings.json"):         defaultClaudeSettings(),
+		filepath.Join("claude", "agents", "reviewer.md"): defaultClaudeAgent(name),
 	}
 
 	for relative, content := range files {
@@ -213,5 +261,32 @@ func defaultCodexSkill(name string) string {
 	return fmt.Sprintf(`# Reviewer
 
 Use this skill when the %s preset needs focused code review feedback.
+`, name)
+}
+
+func defaultClaudeInstructions(name string) string {
+	return fmt.Sprintf(`# %s
+
+This project uses the %s dotx preset for Claude Code.
+`, name, name)
+}
+
+func defaultClaudeSettings() string {
+	return `{
+  "includeGitInstructions": true
+}
+`
+}
+
+func defaultClaudeAgent(name string) string {
+	return fmt.Sprintf(`---
+description: Reviews code changes for correctness, maintainability, and risk.
+tools:
+  bash: false
+---
+
+You are the reviewer agent for the %s preset.
+
+Focus on bugs, regressions, missing tests, and risky assumptions.
 `, name)
 }

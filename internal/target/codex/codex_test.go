@@ -18,7 +18,7 @@ func TestDetect(t *testing.T) {
 			t.Fatalf("write AGENTS.md: %v", err)
 		}
 
-		adapter := Adapter{}
+		adapter := New()
 		got := adapter.Detect(projectRoot)
 		if !got.Available {
 			t.Fatalf("expected available, got false: %s", got.Reason)
@@ -34,7 +34,7 @@ func TestDetect(t *testing.T) {
 			t.Fatalf("mkdir .codex: %v", err)
 		}
 
-		adapter := Adapter{}
+		adapter := New()
 		got := adapter.Detect(projectRoot)
 		if !got.Available {
 			t.Fatalf("expected available, got false: %s", got.Reason)
@@ -50,7 +50,7 @@ func TestDetect(t *testing.T) {
 			t.Fatalf("mkdir .agents/skills: %v", err)
 		}
 
-		adapter := Adapter{}
+		adapter := New()
 		got := adapter.Detect(projectRoot)
 		if !got.Available {
 			t.Fatalf("expected available, got false: %s", got.Reason)
@@ -62,7 +62,7 @@ func TestDetect(t *testing.T) {
 
 	t.Run("no_matches", func(t *testing.T) {
 		projectRoot := t.TempDir()
-		adapter := Adapter{}
+		adapter := New()
 		got := adapter.Detect(projectRoot)
 		if got.Available {
 			t.Fatalf("expected unavailable, got true")
@@ -112,7 +112,7 @@ func TestPlanMapsStrategiesAndConflicts(t *testing.T) {
 		t.Fatalf("write preset skill source: %v", err)
 	}
 
-	adapter := Adapter{}
+	adapter := New()
 
 	preset := preset.Preset{
 		Name: "senior-reviewer",
@@ -178,7 +178,7 @@ func TestPlanMapsStrategiesAndConflicts(t *testing.T) {
 }
 
 func TestPlanMissingCodexTarget(t *testing.T) {
-	adapter := Adapter{}
+	adapter := New()
 	projectRoot := t.TempDir()
 
 	_, err := adapter.Plan(preset.Preset{Name: "empty"}, apply.Options{
@@ -192,7 +192,7 @@ func TestPlanMissingCodexTarget(t *testing.T) {
 
 func TestPlanCreatesCopyOperationsWhenDestinationMissing(t *testing.T) {
 	projectRoot := t.TempDir()
-	adapter := Adapter{}
+	adapter := New()
 
 	preset := preset.Preset{
 		Name: "starter",

@@ -13,6 +13,7 @@ var validPresetName = regexp.MustCompile(`^[A-Za-z0-9](?:[A-Za-z0-9._-]{0,62}[A-
 var supportedStrategies = map[string]struct{}{
 	StrategyMarkdownSection: {},
 	StrategyTomlMerge:       {},
+	StrategyJSONMerge:       {},
 	StrategyCopyFile:        {},
 	StrategyCopyDir:         {},
 }

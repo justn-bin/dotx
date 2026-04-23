@@ -66,6 +66,12 @@ func executeOperation(plan Plan, opts ExecuteOptions, op Operation) ([]Operation
 			return nil, err
 		}
 		return []Operation{result}, nil
+	case JSONMergeStrategy:
+		result, err := executeJSONMerge(sourcePath, destinationPath, op)
+		if err != nil {
+			return nil, err
+		}
+		return []Operation{result}, nil
 	case CopyFileStrategy:
 		result, err := CopyFile(sourcePath, destinationPath, false)
 		result.Source = op.Source
@@ -130,6 +136,30 @@ func executeTOMLMerge(sourcePath, destinationPath string, op Operation) (Operati
 	}
 
 	merged, changed, err := merge.MergeTOML(destination, source)
+	if err != nil {
+		return Operation{}, err
+	}
+	if !changed {
+		op.Preview = "already up to date"
+		return op, nil
+	}
+	if err := writeFile(destinationPath, merged); err != nil {
+		return Operation{}, err
+	}
+	return op, nil
+}
+
+func executeJSONMerge(sourcePath, destinationPath string, op Operation) (Operation, error) {
+	source, err := os.ReadFile(sourcePath)
+	if err != nil {
+		return Operation{}, err
+	}
+	destination, err := readExisting(destinationPath)
+	if err != nil {
+		return Operation{}, err
+	}
+
+	merged, changed, err := merge.MergeJSON(destination, source)
 	if err != nil {
 		return Operation{}, err
 	}
