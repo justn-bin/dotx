@@ -9,6 +9,7 @@ import (
 	"github.com/bssm-oss/dotx/internal/status"
 	"github.com/bssm-oss/dotx/internal/target/claude"
 	"github.com/bssm-oss/dotx/internal/target/codex"
+	"github.com/bssm-oss/dotx/internal/target/opencode"
 	"github.com/bssm-oss/dotx/internal/ui"
 	"github.com/spf13/cobra"
 )
@@ -53,6 +54,7 @@ func detectTargets(projectRoot string) []status.Target {
 	now := time.Now().UTC().Format(time.RFC3339)
 	codexDetection := codex.New().Detect(projectRoot)
 	claudeDetection := claude.New().Detect(projectRoot)
+	opencodeDetection := opencode.New().Detect(projectRoot)
 	return []status.Target{
 		{
 			Name:      "codex",
@@ -66,6 +68,11 @@ func detectTargets(projectRoot string) []status.Target {
 			Reason:    claudeDetection.Reason,
 			UpdatedAt: now,
 		},
-		{Name: "opencode", Detected: false, Reason: "planned for v0.3", UpdatedAt: now},
+		{
+			Name:      "opencode",
+			Detected:  opencodeDetection.Available,
+			Reason:    opencodeDetection.Reason,
+			UpdatedAt: now,
+		},
 	}
 }

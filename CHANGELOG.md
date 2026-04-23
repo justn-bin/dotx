@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.3.0
+
+- Add OpenCode target support.
+- Scaffold `opencode.json`, `.opencode/agents/reviewer.md`, and `.opencode/skills/reviewer/SKILL.md`.
+- Show OpenCode target detection in `dotx status`.
+
 ## v0.2.0
 
 - Add Claude Code target support.

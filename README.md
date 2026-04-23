@@ -2,9 +2,9 @@
 
 Universal preset manager for AI coding tools.
 
-v0.2 supports Codex and Claude Code project presets. It can scaffold a local
-preset, preview target file plans, apply presets with backups, show project
-status, and undo the latest preset use.
+v0.3 supports Codex, Claude Code, and OpenCode project presets. It can scaffold
+a local preset, preview target file plans, apply presets with backups, show
+project status, and undo the latest preset use.
 
 ## Commands
 
@@ -17,6 +17,7 @@ dotx show senior-reviewer
 dotx use senior-reviewer --to codex --dry-run
 dotx use senior-reviewer --to codex --yes
 dotx use senior-reviewer --to claude --yes
+dotx use senior-reviewer --to opencode --yes
 dotx status
 dotx undo
 ```
@@ -36,6 +37,13 @@ And Claude Code files:
 - `.claude/settings.json`
 - `.claude/agents/reviewer.md`
 - `.claude/skills/reviewer/SKILL.md`
+
+And OpenCode files:
+
+- `AGENTS.md`
+- `opencode.json`
+- `.opencode/agents/reviewer.md`
+- `.opencode/skills/reviewer/SKILL.md`
 
 dotx stores presets under `~/.dotx/presets` and writes project state/backups
 under `.dotx/`.

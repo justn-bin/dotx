@@ -71,6 +71,9 @@ func runPresetNew(cmd *cobra.Command, args []string) error {
 	if err := writeClaudePresetSources(presetDir, name); err != nil {
 		return err
 	}
+	if err := writeOpenCodePresetSources(presetDir, name); err != nil {
+		return err
+	}
 
 	fmt.Fprintf(cmd.OutOrStdout(), "Created preset: %s\n", name)
 	fmt.Fprintf(cmd.OutOrStdout(), "Path: %s\n", presetDir)
@@ -139,7 +142,7 @@ func sortedTargetNames(targets map[string]preset.Target) []string {
 func newCodexPreset(name string) preset.Preset {
 	return preset.Preset{
 		Name:        name,
-		Version:     "0.2.0",
+		Version:     "0.3.0",
 		Description: fmt.Sprintf("%s preset for AI coding agents", name),
 		Targets: map[string]preset.Target{
 			"codex": {
@@ -194,6 +197,32 @@ func newCodexPreset(name string) preset.Preset {
 					},
 				},
 			},
+			"opencode": {
+				Project: &preset.Scope{
+					Files: []preset.File{
+						{
+							Source:      "instructions/AGENTS.md",
+							Destination: "AGENTS.md",
+							Strategy:    preset.StrategyMarkdownSection,
+						},
+						{
+							Source:      "opencode/opencode.json",
+							Destination: "opencode.json",
+							Strategy:    preset.StrategyJSONMerge,
+						},
+						{
+							Source:      "opencode/agents/reviewer.md",
+							Destination: ".opencode/agents/reviewer.md",
+							Strategy:    preset.StrategyCopyFile,
+						},
+						{
+							Source:      "skills/reviewer",
+							Destination: ".opencode/skills/reviewer",
+							Strategy:    preset.StrategyCopyDir,
+						},
+					},
+				},
+			},
 		},
 	}
 }
@@ -223,6 +252,24 @@ func writeClaudePresetSources(presetDir string, name string) error {
 		filepath.Join("instructions", "CLAUDE.md"):       defaultClaudeInstructions(name),
 		filepath.Join("claude", "settings.json"):         defaultClaudeSettings(),
 		filepath.Join("claude", "agents", "reviewer.md"): defaultClaudeAgent(name),
+	}
+
+	for relative, content := range files {
+		path := filepath.Join(presetDir, relative)
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			return err
+		}
+		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func writeOpenCodePresetSources(presetDir string, name string) error {
+	files := map[string]string{
+		filepath.Join("opencode", "opencode.json"):         defaultOpenCodeConfig(),
+		filepath.Join("opencode", "agents", "reviewer.md"): defaultOpenCodeAgent(name),
 	}
 
 	for relative, content := range files {
@@ -288,5 +335,21 @@ tools:
 You are the reviewer agent for the %s preset.
 
 Focus on bugs, regressions, missing tests, and risky assumptions.
+`, name)
+}
+
+func defaultOpenCodeConfig() string {
+	return `{
+  "instructions": ["AGENTS.md"]
+}
+`
+}
+
+func defaultOpenCodeAgent(name string) string {
+	return fmt.Sprintf(`# Reviewer
+
+You are the reviewer agent for the %s preset.
+
+Review code changes for correctness, maintainability, and test coverage.
 `, name)
 }

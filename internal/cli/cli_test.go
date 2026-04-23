@@ -105,9 +105,45 @@ func TestPresetCommandsUseStore(t *testing.T) {
 	if err != nil {
 		t.Fatalf("show preset: %v", err)
 	}
-	for _, want := range []string{"Preset: starter", "Version: 0.2.0", "codex project files: 4", "claude project files: 4"} {
+	for _, want := range []string{"Preset: starter", "Version: 0.3.0", "codex project files: 4", "claude project files: 4", "opencode project files: 4"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("show output missing %q: %q", want, out)
+		}
+	}
+}
+
+func TestUseOpenCodeWritesProjectFilesAndState(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	if _, err := executeCommand(t, "new", "opencode-reviewer"); err != nil {
+		t.Fatalf("new preset: %v", err)
+	}
+
+	projectRoot := t.TempDir()
+	t.Chdir(projectRoot)
+	out, err := executeCommand(t, "use", "opencode-reviewer", "--to", "opencode", "--yes")
+	if err != nil {
+		t.Fatalf("use preset: %v\noutput:\n%s", err, out)
+	}
+	if !strings.Contains(out, "Preset used successfully.") {
+		t.Fatalf("use output missing success: %q", out)
+	}
+	for _, path := range []string{
+		"AGENTS.md",
+		"opencode.json",
+		".opencode/agents/reviewer.md",
+		".opencode/skills/reviewer/SKILL.md",
+	} {
+		if _, err := os.Stat(filepath.Join(projectRoot, path)); err != nil {
+			t.Fatalf("%s was not written: %v", path, err)
+		}
+	}
+	statusOut, err := executeCommand(t, "status")
+	if err != nil {
+		t.Fatalf("status: %v", err)
+	}
+	for _, want := range []string{"OpenCode  available", "opencode-reviewer -> opencode"} {
+		if !strings.Contains(statusOut, want) {
+			t.Fatalf("status output missing %q: %q", want, statusOut)
 		}
 	}
 }

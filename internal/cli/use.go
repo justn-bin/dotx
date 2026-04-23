@@ -14,6 +14,7 @@ import (
 	"github.com/bssm-oss/dotx/internal/target"
 	"github.com/bssm-oss/dotx/internal/target/claude"
 	"github.com/bssm-oss/dotx/internal/target/codex"
+	"github.com/bssm-oss/dotx/internal/target/opencode"
 	"github.com/spf13/cobra"
 )
 
@@ -154,8 +155,10 @@ func targetFor(name string) (target.Target, error) {
 		return codex.New(), nil
 	case "claude":
 		return claude.New(), nil
+	case "opencode":
+		return opencode.New(), nil
 	default:
-		return nil, fmt.Errorf("unsupported target %q (supported: codex, claude)", name)
+		return nil, fmt.Errorf("unsupported target %q (supported: codex, claude, opencode)", name)
 	}
 }
 

@@ -13,7 +13,7 @@ Codex, Claude Code, OpenCode, and other tools.
 
 ```yaml
 name: senior-reviewer
-version: 0.2.0
+version: 0.3.0
 description: Senior review setup for AI coding agents
 author: justn
 tags:
