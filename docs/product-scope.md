@@ -1,0 +1,65 @@
+# dotx Product Scope
+
+## Positioning
+
+dotx manages reusable presets for AI coding agents such as Codex, Claude Code,
+OpenCode, Gemini CLI, GitHub Copilot CLI, and later editor-native tools.
+
+The product should feel less like a file copier and more like a safe preset
+manager:
+
+- show a plan before writing
+- default to project-local changes
+- back up before using
+- make repeated use idempotent
+- provide a clear undo path
+
+## Core Terms
+
+- Preset: a reusable bundle of agent instructions, config, skills, agents, and
+  commands.
+- Target: a tool-specific projection such as `codex`, `claude`, or `opencode`.
+- Scope: where the target receives the preset, initially `project`; `global`
+  must be explicit.
+- Operation: one planned file-system change.
+- Backup: a restorable snapshot captured before write operations.
+
+## v0.1
+
+v0.1 focuses on Codex project presets.
+
+Commands:
+
+- `dotx init`
+- `dotx new <name>`
+- `dotx list`
+- `dotx show <name>`
+- `dotx use <name> --to codex`
+- `dotx use <name> --to codex --dry-run`
+- `dotx status`
+- `dotx undo`
+
+Supported Codex project files:
+
+- `AGENTS.md`
+- `.codex/config.toml`
+- `.codex/agents/reviewer.toml`
+- `.agents/skills/reviewer/SKILL.md`
+
+Out of scope for v0.1:
+
+- community registry
+- global preset application
+- Claude Code and OpenCode writes
+- automatic hook/rule merge
+- executable plugin installation
+- release packaging
+
+## v0.2+
+
+- v0.2: Claude Code target, including `AGENTS.md` to `CLAUDE.md` bridge.
+- v0.3: OpenCode target, reusing `AGENTS.md` and `.agents/skills` when possible.
+- v0.4: Gemini CLI and GitHub Copilot CLI targets.
+- v0.5: merge and layering workflows for composing multiple presets.
+- Later: Cursor, Windsurf, Cline, Aider, and editor-native adapters.
+- v1.0: registry, install/search/publish, signed or checksum-verified packs.
