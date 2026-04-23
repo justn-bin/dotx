@@ -135,7 +135,8 @@ targets:
 - [x] `dotx use` 실제 plan 실행
 - [x] `dotx status` 실제 state/detect 출력
 - [x] `dotx undo` 최신 backup 복원
-- [ ] Homebrew 배포 준비
+- [x] GoReleaser 기반 릴리즈 아티팩트 준비
+- [ ] Homebrew tap 배포 준비
 
 ## 머지 전략
 

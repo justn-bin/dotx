@@ -10,6 +10,7 @@ undo the latest preset use.
 
 ```bash
 dotx init
+dotx --version
 dotx new senior-reviewer
 dotx list
 dotx show senior-reviewer

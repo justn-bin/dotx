@@ -5,13 +5,15 @@ import (
 	"io"
 	"os"
 
+	"github.com/bssm-oss/dotx/internal/version"
 	"github.com/spf13/cobra"
 )
 
 func NewRootCommand(out, errOut io.Writer) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "dotx",
-		Short: "dotx manages reusable presets for AI coding agents.",
+		Use:     "dotx",
+		Short:   "dotx manages reusable presets for AI coding agents.",
+		Version: version.String(),
 		Long: `dotx manages reusable presets for AI coding agents.
 
 v0.1 currently focuses on preset operations and local Codex project projections.`,
@@ -24,6 +26,7 @@ v0.1 currently focuses on preset operations and local Codex project projections.
 
 	cmd.SetOut(out)
 	cmd.SetErr(errOut)
+	cmd.SetVersionTemplate("{{ .Version }}\n")
 
 	cmd.AddCommand(
 		NewInitCommand(),
