@@ -120,22 +120,16 @@ func (_ Adapter) Plan(p preset.Preset, opts apply.Options) (apply.Plan, error) {
 				Preview:     "merge toml with existing content",
 			})
 		case "copy-file", "copy-dir":
+			preview := "copy preset source to destination"
 			if existsInProject(opts.ProjectRoot, file.Destination) {
-				plan.Operations = append(plan.Operations, apply.Operation{
-					Kind:        apply.SkipOperation,
-					Source:      file.Source,
-					Destination: filepath.Clean(file.Destination),
-					Strategy:    file.Strategy,
-					Preview:     "conflict: destination exists and is not dotx-managed",
-				})
-				continue
+				preview = "copy preset source to destination if safe"
 			}
 			plan.Operations = append(plan.Operations, apply.Operation{
 				Kind:        apply.CopyOperation,
 				Source:      file.Source,
 				Destination: filepath.Clean(file.Destination),
 				Strategy:    file.Strategy,
-				Preview:     "copy preset source to destination",
+				Preview:     preview,
 			})
 		default:
 			plan.Diagnostics = append(plan.Diagnostics, apply.Diagnostic{

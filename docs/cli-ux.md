@@ -67,7 +67,7 @@ dotx new senior-reviewer
 dotx list
 dotx show senior-reviewer
 dotx use senior-reviewer --to codex --dry-run
-dotx use senior-reviewer --to codex
+dotx use senior-reviewer --to codex --yes
 dotx status
 dotx undo
 ```

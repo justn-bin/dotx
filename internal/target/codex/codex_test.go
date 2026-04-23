@@ -162,8 +162,8 @@ func TestPlanMapsStrategiesAndConflicts(t *testing.T) {
 	wantKinds := []apply.OperationKind{
 		apply.UpdateOperation,
 		apply.MergeOperation,
-		apply.SkipOperation,
-		apply.SkipOperation,
+		apply.CopyOperation,
+		apply.CopyOperation,
 	}
 	if !slices.Equal(gotKinds, wantKinds) {
 		t.Fatalf("unexpected operation kinds: got=%v want=%v", gotKinds, wantKinds)
@@ -172,7 +172,7 @@ func TestPlanMapsStrategiesAndConflicts(t *testing.T) {
 	if got := plan.Operations[0].Destination; got != "AGENTS.md" {
 		t.Fatalf("operation 0 destination=%q", got)
 	}
-	if !strings.Contains(plan.Operations[2].Preview, "conflict") {
+	if !strings.Contains(plan.Operations[2].Preview, "if safe") {
 		t.Fatalf("operation 2 preview=%q", plan.Operations[2].Preview)
 	}
 }

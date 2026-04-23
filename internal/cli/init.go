@@ -2,7 +2,10 @@ package cli
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 
+	"github.com/bssm-oss/dotx/internal/status"
 	"github.com/spf13/cobra"
 )
 
@@ -12,15 +15,31 @@ func NewInitCommand() *cobra.Command {
 		Short: "Initialize dotx in the current project",
 		Long: `Create the default project layout that dotx expects for v0.1 workflows.
 
-This is a safe placeholder implementation that reports what it would initialize.`,
+This creates the local .dotx state and backup directories.`,
 		Args: cobra.NoArgs,
 		RunE: runInit,
 	}
 }
 
 func runInit(cmd *cobra.Command, _ []string) error {
-	fmt.Fprintln(cmd.OutOrStdout(), "Initializing dotx project context...")
+	projectRoot, err := os.Getwd()
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Join(projectRoot, ".dotx", "backups"), 0o755); err != nil {
+		return err
+	}
+	state, err := status.LoadOrNew(projectRoot)
+	if err != nil {
+		return err
+	}
+	state = status.RecordTargets(state, projectRoot, detectTargets(projectRoot))
+	if err := status.Save(projectRoot, state); err != nil {
+		return err
+	}
+
+	fmt.Fprintln(cmd.OutOrStdout(), "Initialized dotx project context.")
 	printWelcome(cmd.OutOrStdout())
-	fmt.Fprintln(cmd.OutOrStdout(), "Created .dotx workspace and preset manifest path.")
+	fmt.Fprintln(cmd.OutOrStdout(), "Created .dotx/state.json and .dotx/backups.")
 	return nil
 }

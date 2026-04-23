@@ -93,7 +93,19 @@ func (m *Manager) Restore(snapshot Snapshot, paths ...string) error {
 		if err != nil {
 			return err
 		}
-		include[filepath.Clean(relative)] = struct{}{}
+		relative = filepath.Clean(relative)
+		include[relative] = struct{}{}
+		if _, err := os.Stat(filepath.Join(snapshot.Path, relative)); err != nil {
+			if os.IsNotExist(err) {
+				destination := filepath.Join(m.ProjectRoot, relative)
+				if err := os.RemoveAll(destination); err != nil {
+					return err
+				}
+				_ = m.removeEmptyParents(filepath.Dir(destination))
+				continue
+			}
+			return err
+		}
 	}
 
 	return filepath.WalkDir(snapshot.Path, func(path string, entry fs.DirEntry, err error) error {
@@ -128,6 +140,25 @@ func (m *Manager) Restore(snapshot Snapshot, paths ...string) error {
 		}
 		return copyFile(path, destinationPath)
 	})
+}
+
+func (m *Manager) removeEmptyParents(path string) error {
+	root := filepath.Clean(m.ProjectRoot)
+	current := filepath.Clean(path)
+	for current != root && strings.HasPrefix(current, root) {
+		if err := os.Remove(current); err != nil {
+			if os.IsNotExist(err) {
+				current = filepath.Dir(current)
+				continue
+			}
+			if os.IsPermission(err) {
+				return err
+			}
+			return nil
+		}
+		current = filepath.Dir(current)
+	}
+	return nil
 }
 
 func (m *Manager) relativePath(input string) (string, error) {

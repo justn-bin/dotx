@@ -166,6 +166,58 @@ func LastBackup(state State, projectRoot string) (Backup, bool) {
 	return project.Backups[len(project.Backups)-1], true
 }
 
+func RecordTargets(state State, projectRoot string, targets []Target) State {
+	project := state.project(cleanRoot(projectRoot))
+	project.Targets = targets
+	state.setProject(project)
+	return state
+}
+
+func RecordUndo(state State, projectRoot string, backupID string) State {
+	project, ok := state.findProject(cleanRoot(projectRoot))
+	if !ok {
+		return state
+	}
+
+	var removed Backup
+	backups := project.Backups[:0]
+	for _, backup := range project.Backups {
+		if backup.ID != backupID {
+			backups = append(backups, backup)
+			continue
+		}
+		removed = backup
+	}
+	project.Backups = backups
+
+	presets := project.Presets[:0]
+	for _, preset := range project.Presets {
+		if preset.BackupID != backupID {
+			presets = append(presets, preset)
+		}
+	}
+	project.Presets = presets
+	if removed.ID != "" {
+		for i := len(project.Backups) - 1; i >= 0; i-- {
+			backup := project.Backups[i]
+			if backup.Preset == removed.Preset && backup.Target == removed.Target && backup.Scope == removed.Scope {
+				project.Presets = upsertPreset(project.Presets, Preset{
+					Name:      backup.Preset,
+					Target:    backup.Target,
+					Scope:     backup.Scope,
+					Files:     backup.Files,
+					BackupID:  backup.ID,
+					AppliedAt: backup.CreatedAt,
+				})
+				break
+			}
+		}
+	}
+
+	state.setProject(project)
+	return state
+}
+
 func (s State) Project(projectRoot string) (Project, bool) {
 	return s.findProject(cleanRoot(projectRoot))
 }

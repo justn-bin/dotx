@@ -120,3 +120,77 @@ func TestRecordUseReplacesSamePresetTargetScope(t *testing.T) {
 		t.Fatalf("files = %#v", got)
 	}
 }
+
+func TestRecordTargetsAndUndo(t *testing.T) {
+	root := t.TempDir()
+	state := RecordTargets(State{Version: 1}, root, []Target{{Name: "codex", Detected: true}})
+	state = RecordUse(state, UseRecord{
+		ProjectRoot: root,
+		PresetName:  "team",
+		TargetName:  "codex",
+		Scope:       apply.ProjectScope,
+		BackupID:    "backup-1",
+		Operations:  []apply.Operation{{Kind: apply.CreateOperation, Destination: "AGENTS.md"}},
+	})
+
+	project, ok := state.Project(root)
+	if !ok {
+		t.Fatal("project missing")
+	}
+	if len(project.Targets) != 1 || !project.Targets[0].Detected {
+		t.Fatalf("targets = %#v", project.Targets)
+	}
+	if len(project.Presets) != 1 || len(project.Backups) != 1 {
+		t.Fatalf("expected preset and backup before undo: %#v", project)
+	}
+
+	state = RecordUndo(state, root, "backup-1")
+	project, ok = state.Project(root)
+	if !ok {
+		t.Fatal("project missing after undo")
+	}
+	if len(project.Presets) != 0 || len(project.Backups) != 0 {
+		t.Fatalf("expected preset and backup to be removed after undo: %#v", project)
+	}
+	if len(project.Targets) != 1 {
+		t.Fatalf("targets should be preserved: %#v", project.Targets)
+	}
+}
+
+func TestRecordUndoRestoresPreviousPresetState(t *testing.T) {
+	root := t.TempDir()
+	state := RecordUse(State{Version: 1}, UseRecord{
+		ProjectRoot: root,
+		PresetName:  "team",
+		TargetName:  "codex",
+		Scope:       apply.ProjectScope,
+		BackupID:    "backup-1",
+		AppliedAt:   time.Date(2026, 4, 23, 12, 0, 0, 0, time.UTC),
+		Operations:  []apply.Operation{{Kind: apply.CreateOperation, Destination: "AGENTS.md"}},
+	})
+	state = RecordUse(state, UseRecord{
+		ProjectRoot: root,
+		PresetName:  "team",
+		TargetName:  "codex",
+		Scope:       apply.ProjectScope,
+		BackupID:    "backup-2",
+		AppliedAt:   time.Date(2026, 4, 23, 12, 1, 0, 0, time.UTC),
+		Operations:  []apply.Operation{{Kind: apply.MergeOperation, Destination: ".codex/config.toml"}},
+	})
+
+	state = RecordUndo(state, root, "backup-2")
+	project, ok := state.Project(root)
+	if !ok {
+		t.Fatal("project missing")
+	}
+	if len(project.Backups) != 1 || project.Backups[0].ID != "backup-1" {
+		t.Fatalf("backups = %#v", project.Backups)
+	}
+	if len(project.Presets) != 1 {
+		t.Fatalf("presets = %#v", project.Presets)
+	}
+	preset := project.Presets[0]
+	if preset.BackupID != "backup-1" || len(preset.Files) != 1 || preset.Files[0] != "AGENTS.md" {
+		t.Fatalf("preset state = %#v", preset)
+	}
+}

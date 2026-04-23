@@ -130,9 +130,11 @@ targets:
 - [x] 프리셋 스키마 초안
 - [x] Codex target adapter 초안
 - [x] 백업/status/undo 기반 모델
-- [ ] `dotx new` 실제 preset scaffold 생성
-- [ ] `dotx list/show` 실제 store 연동
-- [ ] `dotx use` 실제 plan 실행
+- [x] `dotx new` 실제 Codex preset scaffold 생성
+- [x] `dotx list/show` 실제 store 연동
+- [x] `dotx use` 실제 plan 실행
+- [x] `dotx status` 실제 state/detect 출력
+- [x] `dotx undo` 최신 backup 복원
 - [ ] Homebrew 배포 준비
 
 ## 머지 전략

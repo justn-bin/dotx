@@ -43,8 +43,8 @@ Supported Codex project files:
 
 - `AGENTS.md`
 - `.codex/config.toml`
-- `.codex/agents/*.toml`
-- `.agents/skills/*/SKILL.md`
+- `.codex/agents/reviewer.toml`
+- `.agents/skills/reviewer/SKILL.md`
 
 Out of scope for v0.1:
 
@@ -53,6 +53,7 @@ Out of scope for v0.1:
 - Claude Code and OpenCode writes
 - automatic hook/rule merge
 - executable plugin installation
+- release packaging
 
 ## v0.2+
 

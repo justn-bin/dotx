@@ -105,7 +105,7 @@ func TestPresetCommandsUseStore(t *testing.T) {
 	if err != nil {
 		t.Fatalf("show preset: %v", err)
 	}
-	for _, want := range []string{"Preset: starter", "Version: 0.1.0", "codex project files: 1"} {
+	for _, want := range []string{"Preset: starter", "Version: 0.1.0", "codex project files: 4"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("show output missing %q: %q", want, out)
 		}
@@ -137,6 +137,64 @@ func TestUseYesWritesProjectFilesAndState(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(projectRoot, ".dotx", "state.json")); err != nil {
 		t.Fatalf("state was not written: %v", err)
+	}
+	for _, path := range []string{
+		".codex/config.toml",
+		".codex/agents/reviewer.toml",
+		".agents/skills/reviewer/SKILL.md",
+	} {
+		if _, err := os.Stat(filepath.Join(projectRoot, path)); err != nil {
+			t.Fatalf("%s was not written: %v", path, err)
+		}
+	}
+}
+
+func TestStatusAndUndoUseProjectState(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	if _, err := executeCommand(t, "new", "reversible"); err != nil {
+		t.Fatalf("new preset: %v", err)
+	}
+
+	projectRoot := t.TempDir()
+	t.Chdir(projectRoot)
+	if _, err := executeCommand(t, "use", "reversible", "--to", "codex", "--yes"); err != nil {
+		t.Fatalf("use preset: %v", err)
+	}
+
+	out, err := executeCommand(t, "status")
+	if err != nil {
+		t.Fatalf("status: %v", err)
+	}
+	for _, want := range []string{"Codex     available", "reversible -> codex", "files: 4", "backup: available"} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("status output missing %q: %q", want, out)
+		}
+	}
+
+	out, err = executeCommand(t, "undo")
+	if err != nil {
+		t.Fatalf("undo: %v", err)
+	}
+	if !strings.Contains(out, "Undid preset: reversible -> codex") {
+		t.Fatalf("undo output mismatch: %q", out)
+	}
+	for _, path := range []string{
+		"AGENTS.md",
+		".codex/config.toml",
+		".codex/agents/reviewer.toml",
+		".agents/skills/reviewer",
+	} {
+		if _, err := os.Stat(filepath.Join(projectRoot, path)); !os.IsNotExist(err) {
+			t.Fatalf("%s should be removed by undo, err=%v", path, err)
+		}
+	}
+
+	out, err = executeCommand(t, "status")
+	if err != nil {
+		t.Fatalf("status after undo: %v", err)
+	}
+	if !strings.Contains(out, "Active presets:\n  none") {
+		t.Fatalf("status after undo should have no active presets: %q", out)
 	}
 }
 
