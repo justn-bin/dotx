@@ -105,6 +105,12 @@ func (s *Store) List() ([]string, error) {
 		if !entry.IsDir() {
 			continue
 		}
+		if _, err := os.Stat(filepath.Join(s.root, entry.Name(), preset.PresetFileName)); err != nil {
+			if errors.Is(err, os.ErrNotExist) {
+				continue
+			}
+			return nil, err
+		}
 		names = append(names, entry.Name())
 	}
 
