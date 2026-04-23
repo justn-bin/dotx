@@ -55,8 +55,8 @@ Gemini CLI project scope destinations:
 
 - `GEMINI.md`
 - `.gemini/settings.json`
-- `.gemini/commands/*.toml`
-- `.gemini/extensions/*/gemini-extension.json`
+- `.gemini/commands/review.toml`
+- `.gemini/agents/reviewer.md`
 
 ## v0.4 GitHub Copilot CLI
 
@@ -64,10 +64,8 @@ GitHub Copilot project scope destinations:
 
 - `AGENTS.md`
 - `.github/copilot-instructions.md`
-- `.github/instructions/*.instructions.md`
-- `.github/agents/*.agent.md`
-- `.github/skills/*/SKILL.md`
-- `.agents/skills/*/SKILL.md`
+- `.github/instructions/review.instructions.md`
+- `.github/agents/reviewer.agent.md`
 
 ## v0.5 Merge And Layering
 

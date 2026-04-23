@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.4.0
+
+- Add Gemini CLI target support.
+- Add GitHub Copilot target support.
+- Scaffold Gemini CLI project instructions, settings, commands, and agents.
+- Scaffold Copilot custom instructions, instruction files, and agents.
+
 ## v0.3.0
 
 - Add OpenCode target support.

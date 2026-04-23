@@ -105,9 +105,83 @@ func TestPresetCommandsUseStore(t *testing.T) {
 	if err != nil {
 		t.Fatalf("show preset: %v", err)
 	}
-	for _, want := range []string{"Preset: starter", "Version: 0.3.0", "codex project files: 4", "claude project files: 4", "opencode project files: 4"} {
+	for _, want := range []string{
+		"Preset: starter",
+		"Version: 0.4.0",
+		"codex project files: 4",
+		"claude project files: 4",
+		"opencode project files: 4",
+		"gemini project files: 4",
+		"copilot project files: 4",
+	} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("show output missing %q: %q", want, out)
+		}
+	}
+}
+
+func TestUseGeminiWritesProjectFilesAndState(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	if _, err := executeCommand(t, "new", "gemini-reviewer"); err != nil {
+		t.Fatalf("new preset: %v", err)
+	}
+
+	projectRoot := t.TempDir()
+	t.Chdir(projectRoot)
+	out, err := executeCommand(t, "use", "gemini-reviewer", "--to", "gemini", "--yes")
+	if err != nil {
+		t.Fatalf("use preset: %v\noutput:\n%s", err, out)
+	}
+	for _, path := range []string{
+		"GEMINI.md",
+		".gemini/settings.json",
+		".gemini/commands/review.toml",
+		".gemini/agents/reviewer.md",
+	} {
+		if _, err := os.Stat(filepath.Join(projectRoot, path)); err != nil {
+			t.Fatalf("%s was not written: %v", path, err)
+		}
+	}
+	statusOut, err := executeCommand(t, "status")
+	if err != nil {
+		t.Fatalf("status: %v", err)
+	}
+	for _, want := range []string{"Gemini    available", "gemini-reviewer -> gemini"} {
+		if !strings.Contains(statusOut, want) {
+			t.Fatalf("status output missing %q: %q", want, statusOut)
+		}
+	}
+}
+
+func TestUseCopilotWritesProjectFilesAndState(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	if _, err := executeCommand(t, "new", "copilot-reviewer"); err != nil {
+		t.Fatalf("new preset: %v", err)
+	}
+
+	projectRoot := t.TempDir()
+	t.Chdir(projectRoot)
+	out, err := executeCommand(t, "use", "copilot-reviewer", "--to", "copilot", "--yes")
+	if err != nil {
+		t.Fatalf("use preset: %v\noutput:\n%s", err, out)
+	}
+	for _, path := range []string{
+		"AGENTS.md",
+		".github/copilot-instructions.md",
+		".github/instructions/review.instructions.md",
+		".github/agents/reviewer.agent.md",
+	} {
+		if _, err := os.Stat(filepath.Join(projectRoot, path)); err != nil {
+			t.Fatalf("%s was not written: %v", path, err)
+		}
+	}
+	statusOut, err := executeCommand(t, "status")
+	if err != nil {
+		t.Fatalf("status: %v", err)
+	}
+	for _, want := range []string{"Copilot   available", "copilot-reviewer -> copilot"} {
+		if !strings.Contains(statusOut, want) {
+			t.Fatalf("status output missing %q: %q", want, statusOut)
 		}
 	}
 }

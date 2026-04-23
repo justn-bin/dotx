@@ -81,6 +81,10 @@ func displayName(name string) string {
 		return "Claude"
 	case "opencode":
 		return "OpenCode"
+	case "gemini":
+		return "Gemini"
+	case "copilot":
+		return "Copilot"
 	default:
 		if name == "" {
 			return "Unknown"

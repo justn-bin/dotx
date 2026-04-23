@@ -99,7 +99,7 @@ dotx layers
 
 ```yaml
 name: senior-reviewer
-version: 0.3.0
+version: 0.4.0
 description: Senior review setup for AI coding agents
 author: justn
 tags:

@@ -74,6 +74,12 @@ func runPresetNew(cmd *cobra.Command, args []string) error {
 	if err := writeOpenCodePresetSources(presetDir, name); err != nil {
 		return err
 	}
+	if err := writeGeminiPresetSources(presetDir, name); err != nil {
+		return err
+	}
+	if err := writeCopilotPresetSources(presetDir, name); err != nil {
+		return err
+	}
 
 	fmt.Fprintf(cmd.OutOrStdout(), "Created preset: %s\n", name)
 	fmt.Fprintf(cmd.OutOrStdout(), "Path: %s\n", presetDir)
@@ -142,7 +148,7 @@ func sortedTargetNames(targets map[string]preset.Target) []string {
 func newCodexPreset(name string) preset.Preset {
 	return preset.Preset{
 		Name:        name,
-		Version:     "0.3.0",
+		Version:     "0.4.0",
 		Description: fmt.Sprintf("%s preset for AI coding agents", name),
 		Targets: map[string]preset.Target{
 			"codex": {
@@ -223,6 +229,58 @@ func newCodexPreset(name string) preset.Preset {
 					},
 				},
 			},
+			"gemini": {
+				Project: &preset.Scope{
+					Files: []preset.File{
+						{
+							Source:      "instructions/GEMINI.md",
+							Destination: "GEMINI.md",
+							Strategy:    preset.StrategyMarkdownSection,
+						},
+						{
+							Source:      "gemini/settings.json",
+							Destination: ".gemini/settings.json",
+							Strategy:    preset.StrategyJSONMerge,
+						},
+						{
+							Source:      "gemini/commands/review.toml",
+							Destination: ".gemini/commands/review.toml",
+							Strategy:    preset.StrategyCopyFile,
+						},
+						{
+							Source:      "gemini/agents/reviewer.md",
+							Destination: ".gemini/agents/reviewer.md",
+							Strategy:    preset.StrategyCopyFile,
+						},
+					},
+				},
+			},
+			"copilot": {
+				Project: &preset.Scope{
+					Files: []preset.File{
+						{
+							Source:      "instructions/AGENTS.md",
+							Destination: "AGENTS.md",
+							Strategy:    preset.StrategyMarkdownSection,
+						},
+						{
+							Source:      "copilot/copilot-instructions.md",
+							Destination: ".github/copilot-instructions.md",
+							Strategy:    preset.StrategyMarkdownSection,
+						},
+						{
+							Source:      "copilot/instructions/review.instructions.md",
+							Destination: ".github/instructions/review.instructions.md",
+							Strategy:    preset.StrategyCopyFile,
+						},
+						{
+							Source:      "copilot/agents/reviewer.agent.md",
+							Destination: ".github/agents/reviewer.agent.md",
+							Strategy:    preset.StrategyCopyFile,
+						},
+					},
+				},
+			},
 		},
 	}
 }
@@ -270,6 +328,45 @@ func writeOpenCodePresetSources(presetDir string, name string) error {
 	files := map[string]string{
 		filepath.Join("opencode", "opencode.json"):         defaultOpenCodeConfig(),
 		filepath.Join("opencode", "agents", "reviewer.md"): defaultOpenCodeAgent(name),
+	}
+
+	for relative, content := range files {
+		path := filepath.Join(presetDir, relative)
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			return err
+		}
+		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func writeGeminiPresetSources(presetDir string, name string) error {
+	files := map[string]string{
+		filepath.Join("instructions", "GEMINI.md"):         defaultGeminiInstructions(name),
+		filepath.Join("gemini", "settings.json"):           defaultGeminiSettings(),
+		filepath.Join("gemini", "commands", "review.toml"): defaultGeminiCommand(name),
+		filepath.Join("gemini", "agents", "reviewer.md"):   defaultGeminiAgent(name),
+	}
+
+	for relative, content := range files {
+		path := filepath.Join(presetDir, relative)
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			return err
+		}
+		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func writeCopilotPresetSources(presetDir string, name string) error {
+	files := map[string]string{
+		filepath.Join("copilot", "copilot-instructions.md"):                defaultCopilotInstructions(name),
+		filepath.Join("copilot", "instructions", "review.instructions.md"): defaultCopilotReviewInstructions(name),
+		filepath.Join("copilot", "agents", "reviewer.agent.md"):            defaultCopilotAgent(name),
 	}
 
 	for relative, content := range files {
@@ -351,5 +448,64 @@ func defaultOpenCodeAgent(name string) string {
 You are the reviewer agent for the %s preset.
 
 Review code changes for correctness, maintainability, and test coverage.
+`, name)
+}
+
+func defaultGeminiInstructions(name string) string {
+	return fmt.Sprintf(`# %s
+
+This project uses the %s dotx preset for Gemini CLI.
+`, name, name)
+}
+
+func defaultGeminiSettings() string {
+	return `{
+  "telemetry": {
+    "enabled": false
+  }
+}
+`
+}
+
+func defaultGeminiCommand(name string) string {
+	return fmt.Sprintf(`description = "Review the current project changes with the %s preset."
+prompt = "Review the current change for correctness, maintainability, and missing tests."
+`, name)
+}
+
+func defaultGeminiAgent(name string) string {
+	return fmt.Sprintf(`# Reviewer
+
+You are the reviewer agent for the %s preset.
+
+Focus on concrete risks, regressions, and missing tests.
+`, name)
+}
+
+func defaultCopilotInstructions(name string) string {
+	return fmt.Sprintf(`# %s
+
+This project uses the %s dotx preset for GitHub Copilot.
+`, name, name)
+}
+
+func defaultCopilotReviewInstructions(name string) string {
+	return fmt.Sprintf(`---
+applyTo: "**/*"
+---
+
+# %s Review Instructions
+
+Review changes for correctness, maintainability, and missing tests.
+`, name)
+}
+
+func defaultCopilotAgent(name string) string {
+	return fmt.Sprintf(`---
+name: reviewer
+description: Review changes for correctness, maintainability, and missing tests.
+---
+
+You are the reviewer agent for the %s preset.
 `, name)
 }

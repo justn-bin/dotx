@@ -24,9 +24,10 @@ manager:
 - Operation: one planned file-system change.
 - Backup: a restorable snapshot captured before write operations.
 
-## v0.3
+## v0.4
 
-v0.3 supports Codex, Claude Code, and OpenCode project presets.
+v0.4 supports Codex, Claude Code, OpenCode, Gemini CLI, and GitHub Copilot
+project presets.
 
 Commands:
 
@@ -38,6 +39,8 @@ Commands:
 - `dotx use <name> --to codex --dry-run`
 - `dotx use <name> --to claude`
 - `dotx use <name> --to opencode`
+- `dotx use <name> --to gemini`
+- `dotx use <name> --to copilot`
 - `dotx status`
 - `dotx undo`
 
@@ -62,18 +65,30 @@ Supported OpenCode project files:
 - `.opencode/agents/reviewer.md`
 - `.opencode/skills/reviewer/SKILL.md`
 
-Out of scope for v0.3:
+Supported Gemini CLI project files:
+
+- `GEMINI.md`
+- `.gemini/settings.json`
+- `.gemini/commands/review.toml`
+- `.gemini/agents/reviewer.md`
+
+Supported GitHub Copilot project files:
+
+- `AGENTS.md`
+- `.github/copilot-instructions.md`
+- `.github/instructions/review.instructions.md`
+- `.github/agents/reviewer.agent.md`
+
+Out of scope for v0.4:
 
 - community registry
 - global preset application
-- Gemini CLI and GitHub Copilot CLI writes
 - automatic hook/rule merge
 - executable plugin installation
 - release packaging
 
-## v0.4+
+## v0.5+
 
-- v0.4: Gemini CLI and GitHub Copilot CLI targets.
 - v0.5: merge and layering workflows for composing multiple presets.
 - Later: Cursor, Windsurf, Cline, Aider, and editor-native adapters.
 - v1.0: registry, install/search/publish, signed or checksum-verified packs.
