@@ -17,6 +17,15 @@ const (
 	SkipOperation   OperationKind = "skip"
 )
 
+type Strategy string
+
+const (
+	MarkdownSectionStrategy Strategy = "markdown-section"
+	TOMLMergeStrategy       Strategy = "toml-merge"
+	CopyFileStrategy        Strategy = "copy-file"
+	CopyDirStrategy         Strategy = "copy-dir"
+)
+
 type Operation struct {
 	Kind        OperationKind
 	Source      string
