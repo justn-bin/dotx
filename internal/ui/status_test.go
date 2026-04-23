@@ -18,7 +18,7 @@ func TestRenderStatus(t *testing.T) {
 				{Name: "codex", Detected: true},
 				{Name: "claude"},
 			},
-			Profiles: []status.Profile{
+			Presets: []status.Preset{
 				{Name: "senior-reviewer", Target: "codex", Files: []string{"AGENTS.md"}, BackupID: "backup-1"},
 			},
 		},
@@ -50,7 +50,7 @@ func TestRenderStatusEmpty(t *testing.T) {
 	}
 
 	got := out.String()
-	for _, want := range []string{"Detected targets:\n  none recorded", "Applied profiles:\n  none"} {
+	for _, want := range []string{"Detected targets:\n  none recorded", "Active presets:\n  none"} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("output missing %q:\n%s", want, got)
 		}

@@ -1,4 +1,4 @@
-package profile
+package preset
 
 import (
 	"bytes"
@@ -9,7 +9,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-const ProfileFileName = "profile.yaml"
+const PresetFileName = "preset.yaml"
 
 const (
 	StrategyMarkdownSection = "markdown-section"
@@ -18,25 +18,25 @@ const (
 	StrategyCopyDir         = "copy-dir"
 )
 
-func LoadFile(filePath string) (Profile, error) {
+func LoadFile(filePath string) (Preset, error) {
 	data, err := os.ReadFile(filePath)
 	if err != nil {
-		return Profile{}, err
+		return Preset{}, err
 	}
 
-	var p Profile
+	var p Preset
 	if err := yaml.Unmarshal(data, &p); err != nil {
-		return Profile{}, fmt.Errorf("parse profile yaml: %w", err)
+		return Preset{}, fmt.Errorf("parse preset yaml: %w", err)
 	}
 
 	if err := Validate(p); err != nil {
-		return Profile{}, err
+		return Preset{}, err
 	}
 
 	return p, nil
 }
 
-func SaveFile(filePath string, p Profile) error {
+func SaveFile(filePath string, p Preset) error {
 	if err := Validate(p); err != nil {
 		return err
 	}
@@ -51,11 +51,11 @@ func SaveFile(filePath string, p Profile) error {
 
 	if err := enc.Encode(p); err != nil {
 		_ = enc.Close()
-		return fmt.Errorf("encode profile yaml: %w", err)
+		return fmt.Errorf("encode preset yaml: %w", err)
 	}
 
 	if err := enc.Close(); err != nil {
-		return fmt.Errorf("finalize profile yaml encoder: %w", err)
+		return fmt.Errorf("finalize preset yaml encoder: %w", err)
 	}
 
 	if err := os.WriteFile(filePath, b.Bytes(), 0o644); err != nil {
@@ -65,12 +65,12 @@ func SaveFile(filePath string, p Profile) error {
 	return nil
 }
 
-// LoadFromDirectory loads profile.yaml from a profile directory.
-func LoadFromDirectory(profileDir string) (Profile, error) {
-	return LoadFile(filepath.Join(profileDir, ProfileFileName))
+// LoadFromDirectory loads preset.yaml from a preset directory.
+func LoadFromDirectory(presetDir string) (Preset, error) {
+	return LoadFile(filepath.Join(presetDir, PresetFileName))
 }
 
-// SaveToDirectory saves profile.yaml in a profile directory.
-func SaveToDirectory(profileDir string, p Profile) error {
-	return SaveFile(filepath.Join(profileDir, ProfileFileName), p)
+// SaveToDirectory saves preset.yaml in a preset directory.
+func SaveToDirectory(presetDir string, p Preset) error {
+	return SaveFile(filepath.Join(presetDir, PresetFileName), p)
 }

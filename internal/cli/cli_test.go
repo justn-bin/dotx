@@ -16,7 +16,7 @@ func TestNewRootCommandHasExpectedSubcommands(t *testing.T) {
 		got[c.Name()] = struct{}{}
 	}
 
-	want := []string{"init", "profile", "apply", "status", "undo"}
+	want := []string{"init", "new", "list", "show", "use", "status", "undo"}
 	for _, name := range want {
 		if _, ok := got[name]; !ok {
 			t.Fatalf("root command missing %q subcommand", name)
@@ -24,11 +24,11 @@ func TestNewRootCommandHasExpectedSubcommands(t *testing.T) {
 	}
 }
 
-func TestApplyRejectsMissingToFlag(t *testing.T) {
+func TestUseRejectsMissingToFlag(t *testing.T) {
 	out := &bytes.Buffer{}
 	errOut := &bytes.Buffer{}
 	cmd := NewRootCommand(out, errOut)
-	cmd.SetArgs([]string{"apply", "senior-reviewer"})
+	cmd.SetArgs([]string{"use", "senior-reviewer"})
 
 	err := cmd.Execute()
 	if err == nil {
@@ -39,34 +39,34 @@ func TestApplyRejectsMissingToFlag(t *testing.T) {
 	}
 }
 
-func TestProfileNewRequiresProfileName(t *testing.T) {
+func TestNewRequiresPresetName(t *testing.T) {
 	out := &bytes.Buffer{}
 	errOut := &bytes.Buffer{}
 	cmd := NewRootCommand(out, errOut)
-	cmd.SetArgs([]string{"profile", "new"})
+	cmd.SetArgs([]string{"new"})
 
 	err := cmd.Execute()
 	if err == nil {
-		t.Fatalf("expected error when profile name is omitted")
+		t.Fatalf("expected error when preset name is omitted")
 	}
 	if !strings.Contains(err.Error(), "accepts 1 arg(s), received 0") {
 		t.Fatalf("expected arg validation error, got: %v", err)
 	}
 }
 
-func TestApplyDryRunOutput(t *testing.T) {
+func TestUseDryRunOutput(t *testing.T) {
 	out := &bytes.Buffer{}
 	errOut := &bytes.Buffer{}
 	cmd := NewRootCommand(out, errOut)
-	cmd.SetArgs([]string{"apply", "senior-reviewer", "--to", "codex", "--dry-run"})
+	cmd.SetArgs([]string{"use", "senior-reviewer", "--to", "codex", "--dry-run"})
 
 	if err := cmd.Execute(); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if !strings.Contains(out.String(), "Apply profile: senior-reviewer") {
-		t.Fatalf("apply output missing profile line: %q", out.String())
+	if !strings.Contains(out.String(), "Use preset: senior-reviewer") {
+		t.Fatalf("use output missing preset line: %q", out.String())
 	}
 	if !strings.Contains(out.String(), "Dry run only: no files will be written.") {
-		t.Fatalf("apply dry-run output missing confirmation: %q", out.String())
+		t.Fatalf("use dry-run output missing confirmation: %q", out.String())
 	}
 }

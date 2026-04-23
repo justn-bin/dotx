@@ -47,23 +47,23 @@ func RenderStatus(w io.Writer, view StatusView) error {
 		}
 	}
 
-	if _, err := fmt.Fprintln(w, "\nApplied profiles:"); err != nil {
+	if _, err := fmt.Fprintln(w, "\nActive presets:"); err != nil {
 		return err
 	}
-	if len(view.Project.Profiles) == 0 {
+	if len(view.Project.Presets) == 0 {
 		_, err := fmt.Fprintln(w, "  none")
 		return err
 	}
 
-	for _, profile := range view.Project.Profiles {
-		if _, err := fmt.Fprintf(w, "  %s -> %s\n", profile.Name, profile.Target); err != nil {
+	for _, preset := range view.Project.Presets {
+		if _, err := fmt.Fprintf(w, "  %s -> %s\n", preset.Name, preset.Target); err != nil {
 			return err
 		}
-		if _, err := fmt.Fprintf(w, "    files: %d\n", len(profile.Files)); err != nil {
+		if _, err := fmt.Fprintf(w, "    files: %d\n", len(preset.Files)); err != nil {
 			return err
 		}
 		backupState := "none"
-		if profile.BackupID != "" {
+		if preset.BackupID != "" {
 			backupState = "available"
 		}
 		if _, err := fmt.Fprintf(w, "    backup: %s\n", backupState); err != nil {

@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"github.com/bssm-oss/dotx/internal/apply"
-	"github.com/bssm-oss/dotx/internal/profile"
+	"github.com/bssm-oss/dotx/internal/preset"
 )
 
 func TestDetect(t *testing.T) {
@@ -75,7 +75,7 @@ func TestDetect(t *testing.T) {
 
 func TestPlanMapsStrategiesAndConflicts(t *testing.T) {
 	projectRoot := t.TempDir()
-	profileRoot := t.TempDir()
+	presetRoot := t.TempDir()
 
 	existing := filepath.Join(projectRoot, "AGENTS.md")
 	if err := os.WriteFile(existing, []byte("# existing"), 0o644); err != nil {
@@ -90,36 +90,36 @@ func TestPlanMapsStrategiesAndConflicts(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(projectRoot, ".agents", "skills", "reviewer"), 0o755); err != nil {
 		t.Fatalf("mkdir .agents/skills/reviewer: %v", err)
 	}
-	if err := os.MkdirAll(filepath.Join(profileRoot, "codex", "agents"), 0o755); err != nil {
-		t.Fatalf("mkdir profile src: %v", err)
+	if err := os.MkdirAll(filepath.Join(presetRoot, "codex", "agents"), 0o755); err != nil {
+		t.Fatalf("mkdir preset src: %v", err)
 	}
-	if err := os.MkdirAll(filepath.Join(profileRoot, "instructions"), 0o755); err != nil {
-		t.Fatalf("mkdir profile instructions: %v", err)
+	if err := os.MkdirAll(filepath.Join(presetRoot, "instructions"), 0o755); err != nil {
+		t.Fatalf("mkdir preset instructions: %v", err)
 	}
-	if err := os.WriteFile(filepath.Join(profileRoot, "instructions", "AGENTS.md"), []byte("instructions"), 0o644); err != nil {
-		t.Fatalf("write profile AGENTS source: %v", err)
+	if err := os.WriteFile(filepath.Join(presetRoot, "instructions", "AGENTS.md"), []byte("instructions"), 0o644); err != nil {
+		t.Fatalf("write preset AGENTS source: %v", err)
 	}
-	if err := os.WriteFile(filepath.Join(profileRoot, "codex/config.toml"), []byte(""), 0o644); err != nil {
-		t.Fatalf("write profile config source: %v", err)
+	if err := os.WriteFile(filepath.Join(presetRoot, "codex/config.toml"), []byte(""), 0o644); err != nil {
+		t.Fatalf("write preset config source: %v", err)
 	}
-	if err := os.WriteFile(filepath.Join(profileRoot, "codex/agents/reviewer.toml"), []byte(""), 0o644); err != nil {
-		t.Fatalf("write profile agent source: %v", err)
+	if err := os.WriteFile(filepath.Join(presetRoot, "codex/agents/reviewer.toml"), []byte(""), 0o644); err != nil {
+		t.Fatalf("write preset agent source: %v", err)
 	}
-	if err := os.MkdirAll(filepath.Join(profileRoot, "skills/reviewer"), 0o755); err != nil {
-		t.Fatalf("mkdir profile skills source: %v", err)
+	if err := os.MkdirAll(filepath.Join(presetRoot, "skills/reviewer"), 0o755); err != nil {
+		t.Fatalf("mkdir preset skills source: %v", err)
 	}
-	if err := os.WriteFile(filepath.Join(profileRoot, "skills/reviewer/SKILL.md"), []byte(""), 0o644); err != nil {
-		t.Fatalf("write profile skill source: %v", err)
+	if err := os.WriteFile(filepath.Join(presetRoot, "skills/reviewer/SKILL.md"), []byte(""), 0o644); err != nil {
+		t.Fatalf("write preset skill source: %v", err)
 	}
 
 	adapter := Adapter{}
 
-	profile := profile.Profile{
+	preset := preset.Preset{
 		Name: "senior-reviewer",
-		Targets: map[string]profile.Target{
+		Targets: map[string]preset.Target{
 			"codex": {
-				Project: &profile.Scope{
-					Files: []profile.File{
+				Project: &preset.Scope{
+					Files: []preset.File{
 						{
 							Source:      "instructions/AGENTS.md",
 							Destination: "AGENTS.md",
@@ -146,7 +146,7 @@ func TestPlanMapsStrategiesAndConflicts(t *testing.T) {
 		},
 	}
 
-	plan, err := adapter.Plan(profile, apply.Options{
+	plan, err := adapter.Plan(preset, apply.Options{
 		ProjectRoot: projectRoot,
 		Scope:       apply.ProjectScope,
 		DryRun:      true,
@@ -181,7 +181,7 @@ func TestPlanMissingCodexTarget(t *testing.T) {
 	adapter := Adapter{}
 	projectRoot := t.TempDir()
 
-	_, err := adapter.Plan(profile.Profile{Name: "empty"}, apply.Options{
+	_, err := adapter.Plan(preset.Preset{Name: "empty"}, apply.Options{
 		ProjectRoot: projectRoot,
 		Scope:       apply.ProjectScope,
 	})
@@ -194,12 +194,12 @@ func TestPlanCreatesCopyOperationsWhenDestinationMissing(t *testing.T) {
 	projectRoot := t.TempDir()
 	adapter := Adapter{}
 
-	profile := profile.Profile{
+	preset := preset.Preset{
 		Name: "starter",
-		Targets: map[string]profile.Target{
+		Targets: map[string]preset.Target{
 			"codex": {
-				Project: &profile.Scope{
-					Files: []profile.File{
+				Project: &preset.Scope{
+					Files: []preset.File{
 						{
 							Source:      "instructions/AGENTS.md",
 							Destination: "AGENTS.md",
@@ -226,7 +226,7 @@ func TestPlanCreatesCopyOperationsWhenDestinationMissing(t *testing.T) {
 		},
 	}
 
-	plan, err := adapter.Plan(profile, apply.Options{
+	plan, err := adapter.Plan(preset, apply.Options{
 		ProjectRoot: projectRoot,
 		Scope:       apply.ProjectScope,
 	})

@@ -21,6 +21,6 @@ This is a safe placeholder implementation that reports what it would initialize.
 func runInit(cmd *cobra.Command, _ []string) error {
 	fmt.Fprintln(cmd.OutOrStdout(), "Initializing dotx project context...")
 	printWelcome(cmd.OutOrStdout())
-	fmt.Fprintln(cmd.OutOrStdout(), "Created .dotx workspace and default profile manifest path.")
+	fmt.Fprintln(cmd.OutOrStdout(), "Created .dotx workspace and preset manifest path.")
 	return nil
 }

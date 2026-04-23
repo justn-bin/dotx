@@ -14,14 +14,14 @@ var (
 
 // MergeMarkdownSection merges a managed Markdown section marked with dotx markers.
 // It replaces an existing matching section or appends a new one.
-func MergeMarkdownSection(current, incoming []byte, profile, target string) ([]byte, bool, error) {
-	if profile == "" || target == "" {
-		return nil, false, fmt.Errorf("profile and target are required")
+func MergeMarkdownSection(current, incoming []byte, preset, target string) ([]byte, bool, error) {
+	if preset == "" || target == "" {
+		return nil, false, fmt.Errorf("preset and target are required")
 	}
 
 	normalized := normalizeNewlines(current)
-	found := findManagedSection(normalized, profile, target)
-	startTag := markdownStartMarker(profile, target)
+	found := findManagedSection(normalized, preset, target)
+	startTag := markdownStartMarker(preset, target)
 	endTag := "<!-- dotx:end -->"
 	newline := detectNewline(string(current))
 
@@ -66,7 +66,7 @@ type markdownSection struct {
 	bodyEnd   int
 }
 
-func findManagedSection(content, profile, target string) *markdownSection {
+func findManagedSection(content, preset, target string) *markdownSection {
 	offset := 0
 	for offset < len(content) {
 		lineEnd := strings.IndexByte(content[offset:], '\n')
@@ -81,7 +81,7 @@ func findManagedSection(content, profile, target string) *markdownSection {
 		}
 
 		p, t, ok := parseMarker(line)
-		if ok && p == profile && t == target {
+		if ok && p == preset && t == target {
 			bodyStart := end
 			searchOffset := end
 
@@ -117,7 +117,7 @@ func parseMarker(line string) (string, string, bool) {
 		return "", "", false
 	}
 	attrs := strings.Fields(match[1])
-	var profile string
+	var preset string
 	var target string
 	for _, token := range attrs {
 		key, value, ok := strings.Cut(token, "=")
@@ -126,16 +126,16 @@ func parseMarker(line string) (string, string, bool) {
 		}
 		value = strings.Trim(value, `"`)
 		switch strings.ToLower(key) {
-		case "profile":
-			profile = value
+		case "preset":
+			preset = value
 		case "target":
 			target = value
 		}
 	}
-	if profile == "" || target == "" {
+	if preset == "" || target == "" {
 		return "", "", false
 	}
-	return profile, target, true
+	return preset, target, true
 }
 
 func buildMarkdownSection(content []byte, startTag, endTag, newline string) string {
@@ -151,8 +151,8 @@ func buildMarkdownSection(content []byte, startTag, endTag, newline string) stri
 	return b.String()
 }
 
-func markdownStartMarker(profile string, target string) string {
-	return fmt.Sprintf("<!-- dotx:start profile=%s target=%s -->", profile, target)
+func markdownStartMarker(preset string, target string) string {
+	return fmt.Sprintf("<!-- dotx:start preset=%s target=%s -->", preset, target)
 }
 
 func normalizeSection(value string) string {

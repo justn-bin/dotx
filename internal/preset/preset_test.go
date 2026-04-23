@@ -1,4 +1,4 @@
-package profile
+package preset
 
 import (
 	"bytes"
@@ -9,8 +9,8 @@ import (
 	"testing"
 )
 
-func sampleProfile(name string) Profile {
-	return Profile{
+func samplePreset(name string) Preset {
+	return Preset{
 		Name:        name,
 		Version:     "0.1.0",
 		Description: "Reviewer setup for AI coding agents",
@@ -45,16 +45,16 @@ func TestLoadAndSaveFile(t *testing.T) {
 	t.Parallel()
 
 	root := t.TempDir()
-	profilePath := filepath.Join(root, "profile.yaml")
-	p := sampleProfile("senior-reviewer")
+	presetPath := filepath.Join(root, "preset.yaml")
+	p := samplePreset("senior-reviewer")
 
-	if err := SaveFile(profilePath, p); err != nil {
+	if err := SaveFile(presetPath, p); err != nil {
 		t.Fatalf("SaveFile() unexpected error: %v", err)
 	}
 
-	gotBytes, err := os.ReadFile(profilePath)
+	gotBytes, err := os.ReadFile(presetPath)
 	if err != nil {
-		t.Fatalf("read profile file: %v", err)
+		t.Fatalf("read preset file: %v", err)
 	}
 
 	got := string(gotBytes)
@@ -62,15 +62,15 @@ func TestLoadAndSaveFile(t *testing.T) {
 		t.Fatalf("unexpected yaml output format: %s", got)
 	}
 	if !strings.Contains(got, "strategy: markdown-section") {
-		t.Fatalf("missing strategy in saved profile: %s", got)
+		t.Fatalf("missing strategy in saved preset: %s", got)
 	}
 
-	loaded, err := LoadFile(profilePath)
+	loaded, err := LoadFile(presetPath)
 	if err != nil {
 		t.Fatalf("LoadFile() unexpected error: %v", err)
 	}
 	if !reflect.DeepEqual(p, loaded) {
-		t.Fatalf("loaded profile doesn't match source: %#v != %#v", p, loaded)
+		t.Fatalf("loaded preset doesn't match source: %#v != %#v", p, loaded)
 	}
 }
 
@@ -78,13 +78,13 @@ func TestLoadAndSaveDirectory(t *testing.T) {
 	t.Parallel()
 
 	root := t.TempDir()
-	p := sampleProfile("team-reviewer")
-	profileDir := filepath.Join(root, "profiles", p.Name)
+	p := samplePreset("team-reviewer")
+	presetDir := filepath.Join(root, "presets", p.Name)
 
-	if err := SaveToDirectory(profileDir, p); err != nil {
+	if err := SaveToDirectory(presetDir, p); err != nil {
 		t.Fatalf("SaveToDirectory() unexpected error: %v", err)
 	}
-	loaded, err := LoadFromDirectory(profileDir)
+	loaded, err := LoadFromDirectory(presetDir)
 	if err != nil {
 		t.Fatalf("LoadFromDirectory() unexpected error: %v", err)
 	}
@@ -98,23 +98,23 @@ func TestValidate(t *testing.T) {
 
 	cases := []struct {
 		name    string
-		profile Profile
+		preset  Preset
 		wantErr bool
 	}{
 		{
-			name:    "valid profile",
-			profile: sampleProfile("senior-reviewer"),
+			name:    "valid preset",
+			preset:  samplePreset("senior-reviewer"),
 			wantErr: false,
 		},
 		{
 			name:    "empty name",
-			profile: func() Profile { p := sampleProfile("senior-reviewer"); p.Name = ""; return p }(),
+			preset:  func() Preset { p := samplePreset("senior-reviewer"); p.Name = ""; return p }(),
 			wantErr: true,
 		},
 		{
 			name: "missing strategy",
-			profile: func() Profile {
-				p := sampleProfile("senior-reviewer")
+			preset: func() Preset {
+				p := samplePreset("senior-reviewer")
 				p.Targets["codex"].Project.Files[0].Strategy = "binary-copy"
 				return p
 			}(),
@@ -122,8 +122,8 @@ func TestValidate(t *testing.T) {
 		},
 		{
 			name: "invalid destination path",
-			profile: func() Profile {
-				p := sampleProfile("senior-reviewer")
+			preset: func() Preset {
+				p := samplePreset("senior-reviewer")
 				p.Targets["codex"].Project.Files[0].Destination = "../AGENTS.md"
 				return p
 			}(),
@@ -131,8 +131,8 @@ func TestValidate(t *testing.T) {
 		},
 		{
 			name: "invalid source path",
-			profile: func() Profile {
-				p := sampleProfile("senior-reviewer")
+			preset: func() Preset {
+				p := samplePreset("senior-reviewer")
 				p.Targets["codex"].Project.Files[0].Source = "/tmp/AGENTS.md"
 				return p
 			}(),
@@ -140,7 +140,7 @@ func TestValidate(t *testing.T) {
 		},
 		{
 			name:    "empty targets",
-			profile: func() Profile { p := sampleProfile("senior-reviewer"); p.Targets = nil; return p }(),
+			preset:  func() Preset { p := samplePreset("senior-reviewer"); p.Targets = nil; return p }(),
 			wantErr: true,
 		},
 	}
@@ -149,7 +149,7 @@ func TestValidate(t *testing.T) {
 		tc := tc
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			err := Validate(tc.profile)
+			err := Validate(tc.preset)
 			if tc.wantErr && err == nil {
 				t.Fatalf("expected validation error")
 			}
@@ -164,10 +164,10 @@ func TestSaveValidation(t *testing.T) {
 	t.Parallel()
 
 	root := t.TempDir()
-	profilePath := filepath.Join(root, "profile.yaml")
-	p := sampleProfile("bad name")
+	presetPath := filepath.Join(root, "preset.yaml")
+	p := samplePreset("bad name")
 
-	if err := SaveFile(profilePath, p); err == nil {
+	if err := SaveFile(presetPath, p); err == nil {
 		t.Fatal("expected SaveFile validation error")
 	}
 }
@@ -176,27 +176,27 @@ func TestSaveFileStableOutputAcrossWrites(t *testing.T) {
 	t.Parallel()
 
 	root := t.TempDir()
-	profilePathA := filepath.Join(root, "a.yaml")
-	profilePathB := filepath.Join(root, "b.yaml")
-	p := sampleProfile("senior-reviewer")
+	presetPathA := filepath.Join(root, "a.yaml")
+	presetPathB := filepath.Join(root, "b.yaml")
+	p := samplePreset("senior-reviewer")
 
-	if err := SaveFile(profilePathA, p); err != nil {
+	if err := SaveFile(presetPathA, p); err != nil {
 		t.Fatalf("first SaveFile() error: %v", err)
 	}
-	if err := SaveFile(profilePathB, p); err != nil {
+	if err := SaveFile(presetPathB, p); err != nil {
 		t.Fatalf("second SaveFile() error: %v", err)
 	}
 
-	first, err := os.ReadFile(profilePathA)
+	first, err := os.ReadFile(presetPathA)
 	if err != nil {
 		t.Fatalf("read first file: %v", err)
 	}
-	second, err := os.ReadFile(profilePathB)
+	second, err := os.ReadFile(presetPathB)
 	if err != nil {
 		t.Fatalf("read second file: %v", err)
 	}
 
 	if !bytes.Equal(first, second) {
-		t.Fatalf("profile yaml output should be stable:\nfirst:\n%s\nsecond:\n%s", first, second)
+		t.Fatalf("preset yaml output should be stable:\nfirst:\n%s\nsecond:\n%s", first, second)
 	}
 }

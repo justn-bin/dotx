@@ -1,181 +1,156 @@
 # dotx
 
-> Universal config/framework manager for AI coding tools
+> Universal preset manager for AI coding tools
 
 ## 한 줄 요약
 
-AI 코딩 도구(Claude Code, Cursor, Windsurf 등)의 설정/프레임워크를 쉽게 전환하고 조합할 수 있는 CLI 도구
+Codex, Claude Code, OpenCode 같은 AI 코딩 도구의 프리셋을 안전하게 설치,
+전환, 적용하는 CLI 도구.
 
 ## 문제
 
-- SuperClaude, Oh-my-claudecode 같은 프레임워크들이 많아지고 있음
-- 근데 한 번에 여러 개 조합해서 쓰거나, 상황별로 전환하기가 어려움
-- 프로젝트마다 `.claude/` 폴더 복사하고 다니는 게 귀찮음
-- Claude Code뿐 아니라 Cursor, Windsurf 등 다른 AI 도구도 비슷한 상황
+- SuperClaude, oh-my-claudecode 같은 프리셋/프레임워크가 계속 늘어나고 있음
+- Codex, Claude Code, OpenCode마다 설정 파일 구조가 달라 재사용이 번거로움
+- 프로젝트마다 `AGENTS.md`, `.claude/`, `.codex/`, `.opencode/`를 직접 복사하면 충돌과 롤백이 어려움
+- 여러 프리셋을 합치는 기능은 매력적이지만, 초반부터 넣으면 충돌 규칙이 제품을 지배함
 
-## 기존 솔루션
+## 포지셔닝
 
-### Modo (https://github.com/lennacodes/modo)
-- 거의 동일한 컨셉
-- **문제점:**
-  - Swift로 작성 → macOS only
-  - git clone + 빌드 필요 → 진입장벽 높음
-  - 커뮤니티 프리셋 허브 없음
-  - GitHub Stars: 2개 (거의 안 쓰임)
+dotx는 단순 파일 복사 도구가 아니라 "안전한 프리셋 매니저"가 되어야 한다.
 
-## 차별화 포인트
+- 쓰기 전에 계획을 보여준다
+- 프로젝트 로컬 적용을 기본값으로 둔다
+- 쓰기 전에 백업을 만든다
+- 같은 프리셋 재적용은 idempotent해야 한다
+- 충돌은 조용히 덮어쓰지 않고 사용자에게 보여준다
+- merge/layering은 v0.5에서 별도 기능으로 다룬다
 
-| | Modo | dotx |
-|---|---|---|
-| 언어 | Swift | Go |
-| 플랫폼 | macOS only | 크로스플랫폼 |
-| 설치 | git clone + build | `brew install` |
-| 커뮤니티 | ❌ | 프리셋 레지스트리 |
-| 지원 도구 | Claude Code만 | Claude Code, Cursor, Windsurf 등 |
+## 핵심 용어
 
-## 지원할 AI 코딩 도구
+- Preset: 에이전트 지침, 설정, 명령, 스킬, 서브에이전트를 묶은 재사용 단위
+- Target: `codex`, `claude`, `opencode`, `gemini`, `copilot` 같은 도구별 투영
+- Scope: `project` 또는 `global`; v0.1은 project 중심
+- Operation: 하나의 계획된 파일 작업
+- Backup: 쓰기 전 복구 지점
 
-- Claude Code (`.claude/`)
-- Cursor (`.cursor/`, `.cursorrules`)
-- Windsurf (`.windsurfrules`)
-- Cline (`.clinerules`)
-- VS Code 설정
-- 추후 확장 가능
+## 지원 순서
 
-## 기술 스택
+| 버전 | 목표 |
+|---|---|
+| v0.1 | Codex 프로젝트 프리셋 |
+| v0.2 | Claude Code 프리셋 |
+| v0.3 | OpenCode 프리셋 |
+| v0.4 | Gemini CLI, GitHub Copilot CLI |
+| v0.5 | 여러 프리셋 merge/layering, 충돌 해결 UX |
+| v1.0 | registry, install/search/publish, 검증된 프리셋 배포 |
 
-- **언어:** Go
-- **CLI 프레임워크:** Cobra
-- **빌드/배포:** goreleaser
-- **패키지 매니저:** Homebrew (brew tap)
-- **설정 포맷:** YAML / JSON
+## 참고할 프리셋 생태계
+
+- Codex: oh-my-codex, OpenAI skills, awesome-codex-skills
+- Claude Code: SuperClaude, oh-my-claudecode, BMAD, Superpowers, Claude skills
+- OpenCode: oh-my-openagent, awesome-opencode
+- Gemini CLI: `GEMINI.md`, `.gemini/settings.json`, `.gemini/commands/*.toml`, extensions
+- GitHub Copilot CLI/agent UX: `AGENTS.md`, `.github/copilot-instructions.md`, custom instructions, agents, skills
 
 ## CLI 설계
 
 ```bash
-# 기본 명령어
-dotx use <framework>              # 프레임워크 적용
-dotx use <fw1> <fw2> ...          # 여러 개 조합해서 적용
-dotx list                         # 설치된 프레임워크 목록
-dotx remove <framework>           # 프레임워크 삭제
+dotx init
 
-# 프레임워크 관리
-dotx new <name>                   # 새 프레임워크 생성
-dotx new <name> --from .          # 현재 프로젝트에서 생성
-dotx edit <name>                  # 프레임워크 수정
-dotx show <name>                  # 프레임워크 내용 미리보기
+# 프리셋 관리
+dotx new senior-reviewer
+dotx list
+dotx show senior-reviewer
 
-# 커뮤니티 (v2)
-dotx search <query>               # 커뮤니티에서 검색
-dotx install <name>               # 커뮤니티에서 설치
-dotx publish <name>               # 내 프레임워크 공유
+# 단일 프리셋 적용
+dotx use senior-reviewer --to codex --dry-run
+dotx use senior-reviewer --to codex
+dotx use superclaude --to claude
+dotx use oh-my-openagent --to opencode
 
-# 도구별 적용
-dotx use superclaude --to claude  # Claude Code에 적용
-dotx use cursor-vim --to cursor   # Cursor에 적용
-dotx use my-rules --to windsurf   # Windsurf에 적용
+# 상태와 복구
+dotx status
+dotx undo
 
-# 기타
-dotx init                         # 현재 프로젝트 초기화
-dotx backup                       # 현재 설정 백업
-dotx restore                      # 백업에서 복원
+# v0.5+
+dotx merge superclaude team-rules --to claude
+dotx layers
 ```
+
+초기 문서는 `dotx new/list/show/use`를 정식 명령으로 다룬다. `preset`
+서브커맨드는 필요해지면 alias 또는 advanced namespace로 추가한다.
 
 ## 저장소 구조
 
-```
+```txt
 ~/.dotx/
-├── config.yaml              # dotx 글로벌 설정
-├── frameworks/              # 설치된 프레임워크들
-│   ├── superclaude/
-│   │   ├── framework.yaml   # 메타데이터
-│   │   ├── claude.md
-│   │   ├── settings.json
-│   │   └── commands/
-│   ├── cursor-vim/
-│   │   ├── framework.yaml
-│   │   └── .cursorrules
-│   └── my-custom/
-│       └── ...
-└── backups/                 # 백업 저장소
+  config.yaml
+  presets/
+    senior-reviewer/
+      preset.yaml
+      instructions/AGENTS.md
+      codex/config.toml
+      codex/agents/reviewer.toml
+      skills/reviewer/SKILL.md
+  backups/
 ```
 
-## 프레임워크 메타데이터 (framework.yaml)
+## 프리셋 스키마
 
 ```yaml
-name: superclaude
-version: 4.1.0
-description: Configuration framework for Claude Code
-author: SuperClaude-Org
-source: https://github.com/SuperClaude-Org/SuperClaude_Framework
-
-# 지원하는 도구
-targets:
-  - claude
-
-# 포함 파일
-files:
-  - claude.md
-  - settings.json
-  - commands/
-  - rules/
-
-# 의존성 (다른 프레임워크)
-depends: []
-
-# 태그
+name: senior-reviewer
+version: 0.1.0
+description: Senior review setup for AI coding agents
+author: justn
 tags:
-  - productivity
-  - development
-  - claude-code
+  - review
+  - codex
+
+targets:
+  codex:
+    project:
+      files:
+        - src: instructions/AGENTS.md
+          dest: AGENTS.md
+          strategy: markdown-section
+        - src: codex/config.toml
+          dest: .codex/config.toml
+          strategy: toml-merge
+        - src: codex/agents/reviewer.toml
+          dest: .codex/agents/reviewer.toml
+          strategy: copy-file
+        - src: skills/reviewer/
+          dest: .agents/skills/reviewer/
+          strategy: copy-dir
 ```
+
+## v0.1 MVP
+
+- [x] Go + Cobra 프로젝트 셋업
+- [x] 프리셋 스키마 초안
+- [x] Codex target adapter 초안
+- [x] 백업/status/undo 기반 모델
+- [ ] `dotx new` 실제 preset scaffold 생성
+- [ ] `dotx list/show` 실제 store 연동
+- [ ] `dotx use` 실제 plan 실행
+- [ ] Homebrew 배포 준비
 
 ## 머지 전략
 
-여러 프레임워크 조합 시:
+v0.1-v0.4에서는 단일 프리셋 적용만 안정화한다. 여러 프리셋 조합은 v0.5
+기능으로 분리한다.
+
+v0.5에서 다룰 전략:
 
 | 파일 타입 | 전략 |
-|-----------|------|
-| `.md` 파일 | 섹션별로 합침 (헤더 추가) |
-| `.json` 설정 | deep merge (배열은 union) |
-| 디렉토리 | 복사 (충돌 시 경고) |
-| rule 파일 | 순서대로 concat |
-
-## MVP (v0.1.0)
-
-- [x] 이름 결정: `dotx`
-- [ ] Go + Cobra 프로젝트 셋업
-- [ ] `dotx new` - 프레임워크 생성
-- [ ] `dotx list` - 목록 보기
-- [ ] `dotx use` - 단일 프레임워크 적용
-- [ ] `dotx use <a> <b>` - 여러 프레임워크 조합
-- [ ] Claude Code 지원 (`.claude/`)
-- [ ] Homebrew 배포
-
-## v0.2.0
-
-- [ ] Cursor 지원
-- [ ] Windsurf 지원
-- [ ] `dotx backup` / `dotx restore`
-- [ ] `dotx new --from .`
-
-## v1.0.0
-
-- [ ] 커뮤니티 레지스트리
-- [ ] `dotx search` / `dotx install`
-- [ ] `dotx publish`
-- [ ] GitHub Actions 연동
-
-## 참고 자료
-
-- [Modo](https://github.com/lennacodes/modo) - 유사 프로젝트 (Swift)
-- [SuperClaude](https://github.com/SuperClaude-Org/SuperClaude_Framework)
-- [Oh-my-claudecode](https://github.com/anthropics/anthropic-cookbook)
-- [Cobra CLI](https://github.com/spf13/cobra)
-- [goreleaser](https://goreleaser.com/)
+|---|---|
+| Markdown | dotx marker 기반 섹션 교체/정렬 |
+| TOML/JSON | tool-specific deep merge |
+| 디렉토리 | 소유권 추적 후 copy/skip/conflict |
+| commands/agents/skills | 이름 충돌 감지와 namespace 제안 |
 
 ## 메모
 
-- "프리셋"보다 "프레임워크" 또는 "config"가 더 적절한 용어
-- npm은 `dot-x`랑 비슷하다고 막힘 → Go + Brew로 전환
-- 핵심은 **쉬운 설치 + 커뮤니티 프리셋 허브**
+- 제품 언어는 "프리셋"으로 통일한다. SuperClaude 같은 것은 하나의 에이전트가 아니라 프리셋/프레임워크 번들이다.
+- "Codex -> Claude Code -> OpenCode -> Gemini/Copilot -> merge" 순서로 좁게 가는 편이 UX를 망치지 않는다.
+- 핵심은 쉬운 설치보다 먼저 안전한 적용과 복구다.

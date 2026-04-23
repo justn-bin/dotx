@@ -46,12 +46,12 @@ func TestSaveAndLoad(t *testing.T) {
 	}
 }
 
-func TestRecordApplyUpsertsProfileAndRecordsBackup(t *testing.T) {
+func TestRecordUseUpsertsPresetAndRecordsBackup(t *testing.T) {
 	root := t.TempDir()
 	when := time.Date(2026, 4, 23, 12, 0, 0, 0, time.UTC)
-	state := RecordApply(State{Version: 1}, ApplyRecord{
+	state := RecordUse(State{Version: 1}, UseRecord{
 		ProjectRoot: root,
-		ProfileName: "senior-reviewer",
+		PresetName:  "senior-reviewer",
 		TargetName:  "codex",
 		Scope:       apply.ProjectScope,
 		BackupID:    "20260423T120000Z",
@@ -69,15 +69,15 @@ func TestRecordApplyUpsertsProfileAndRecordsBackup(t *testing.T) {
 	if !ok {
 		t.Fatal("project missing")
 	}
-	if len(project.Profiles) != 1 {
-		t.Fatalf("Profiles len = %d, want 1", len(project.Profiles))
+	if len(project.Presets) != 1 {
+		t.Fatalf("Presets len = %d, want 1", len(project.Presets))
 	}
-	profile := project.Profiles[0]
-	if profile.Name != "senior-reviewer" || profile.Target != "codex" {
-		t.Fatalf("profile = %#v", profile)
+	preset := project.Presets[0]
+	if preset.Name != "senior-reviewer" || preset.Target != "codex" {
+		t.Fatalf("preset = %#v", preset)
 	}
-	if len(profile.Files) != 2 {
-		t.Fatalf("profile files = %#v, want 2 unique non-skipped files", profile.Files)
+	if len(preset.Files) != 2 {
+		t.Fatalf("preset files = %#v, want 2 unique non-skipped files", preset.Files)
 	}
 	if len(project.Backups) != 1 {
 		t.Fatalf("Backups len = %d, want 1", len(project.Backups))
@@ -92,18 +92,18 @@ func TestRecordApplyUpsertsProfileAndRecordsBackup(t *testing.T) {
 	}
 }
 
-func TestRecordApplyReplacesSameProfileTargetScope(t *testing.T) {
+func TestRecordUseReplacesSamePresetTargetScope(t *testing.T) {
 	root := t.TempDir()
-	state := RecordApply(State{Version: 1}, ApplyRecord{
+	state := RecordUse(State{Version: 1}, UseRecord{
 		ProjectRoot: root,
-		ProfileName: "team",
+		PresetName:  "team",
 		TargetName:  "codex",
 		Scope:       apply.ProjectScope,
 		Operations:  []apply.Operation{{Kind: apply.CreateOperation, Destination: "AGENTS.md"}},
 	})
-	state = RecordApply(state, ApplyRecord{
+	state = RecordUse(state, UseRecord{
 		ProjectRoot: root,
-		ProfileName: "team",
+		PresetName:  "team",
 		TargetName:  "codex",
 		Scope:       apply.ProjectScope,
 		Operations:  []apply.Operation{{Kind: apply.MergeOperation, Destination: ".codex/config.toml"}},
@@ -113,10 +113,10 @@ func TestRecordApplyReplacesSameProfileTargetScope(t *testing.T) {
 	if !ok {
 		t.Fatal("project missing")
 	}
-	if len(project.Profiles) != 1 {
-		t.Fatalf("Profiles len = %d, want upserted 1", len(project.Profiles))
+	if len(project.Presets) != 1 {
+		t.Fatalf("Presets len = %d, want upserted 1", len(project.Presets))
 	}
-	if got := project.Profiles[0].Files; len(got) != 1 || got[0] != ".codex/config.toml" {
+	if got := project.Presets[0].Files; len(got) != 1 || got[0] != ".codex/config.toml" {
 		t.Fatalf("files = %#v", got)
 	}
 }

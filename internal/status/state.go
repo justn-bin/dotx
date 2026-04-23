@@ -26,10 +26,10 @@ type State struct {
 }
 
 type Project struct {
-	Root     string    `json:"root"`
-	Targets  []Target  `json:"targets,omitempty"`
-	Profiles []Profile `json:"profiles,omitempty"`
-	Backups  []Backup  `json:"backups,omitempty"`
+	Root    string   `json:"root"`
+	Targets []Target `json:"targets,omitempty"`
+	Presets []Preset `json:"presets,omitempty"`
+	Backups []Backup `json:"backups,omitempty"`
 }
 
 type Target struct {
@@ -39,7 +39,7 @@ type Target struct {
 	UpdatedAt string `json:"updatedAt,omitempty"`
 }
 
-type Profile struct {
+type Preset struct {
 	Name      string   `json:"name"`
 	Target    string   `json:"target"`
 	Scope     string   `json:"scope"`
@@ -51,16 +51,16 @@ type Profile struct {
 type Backup struct {
 	ID        string   `json:"id"`
 	Path      string   `json:"path"`
-	Profile   string   `json:"profile,omitempty"`
+	Preset    string   `json:"preset,omitempty"`
 	Target    string   `json:"target,omitempty"`
 	Scope     string   `json:"scope,omitempty"`
 	Files     []string `json:"files,omitempty"`
 	CreatedAt string   `json:"createdAt"`
 }
 
-type ApplyRecord struct {
+type UseRecord struct {
 	ProjectRoot string
-	ProfileName string
+	PresetName  string
 	TargetName  string
 	Scope       apply.Scope
 	Operations  []apply.Operation
@@ -118,7 +118,7 @@ func Save(projectRoot string, state State) error {
 	return os.WriteFile(path, data, 0o644)
 }
 
-func RecordApply(state State, record ApplyRecord) State {
+func RecordUse(state State, record UseRecord) State {
 	root := cleanRoot(record.ProjectRoot)
 	appliedAt := record.AppliedAt
 	if appliedAt.IsZero() {
@@ -132,8 +132,8 @@ func RecordApply(state State, record ApplyRecord) State {
 		scope = string(apply.ProjectScope)
 	}
 
-	project.Profiles = upsertProfile(project.Profiles, Profile{
-		Name:      record.ProfileName,
+	project.Presets = upsertPreset(project.Presets, Preset{
+		Name:      record.PresetName,
 		Target:    record.TargetName,
 		Scope:     scope,
 		Files:     files,
@@ -145,7 +145,7 @@ func RecordApply(state State, record ApplyRecord) State {
 		project.Backups = append(project.Backups, Backup{
 			ID:        record.BackupID,
 			Path:      record.BackupPath,
-			Profile:   record.ProfileName,
+			Preset:    record.PresetName,
 			Target:    record.TargetName,
 			Scope:     scope,
 			Files:     files,
@@ -229,25 +229,25 @@ func operationDestinations(operations []apply.Operation) []string {
 	return files
 }
 
-func upsertProfile(profiles []Profile, next Profile) []Profile {
-	for i := range profiles {
-		if profiles[i].Name == next.Name && profiles[i].Target == next.Target && profiles[i].Scope == next.Scope {
-			profiles[i] = next
-			sortProfiles(profiles)
-			return profiles
+func upsertPreset(presets []Preset, next Preset) []Preset {
+	for i := range presets {
+		if presets[i].Name == next.Name && presets[i].Target == next.Target && presets[i].Scope == next.Scope {
+			presets[i] = next
+			sortPresets(presets)
+			return presets
 		}
 	}
-	profiles = append(profiles, next)
-	sortProfiles(profiles)
-	return profiles
+	presets = append(presets, next)
+	sortPresets(presets)
+	return presets
 }
 
-func sortProfiles(profiles []Profile) {
-	sort.Slice(profiles, func(i, j int) bool {
-		if profiles[i].Target != profiles[j].Target {
-			return profiles[i].Target < profiles[j].Target
+func sortPresets(presets []Preset) {
+	sort.Slice(presets, func(i, j int) bool {
+		if presets[i].Target != presets[j].Target {
+			return presets[i].Target < presets[j].Target
 		}
-		return profiles[i].Name < profiles[j].Name
+		return presets[i].Name < presets[j].Name
 	})
 }
 

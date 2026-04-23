@@ -8,7 +8,7 @@ import (
 	"strings"
 
 	"github.com/bssm-oss/dotx/internal/apply"
-	"github.com/bssm-oss/dotx/internal/profile"
+	"github.com/bssm-oss/dotx/internal/preset"
 	"github.com/bssm-oss/dotx/internal/target"
 )
 
@@ -51,15 +51,15 @@ func (_ Adapter) Detect(projectRoot string) target.Detection {
 
 	return target.Detection{
 		Available: false,
-		Reason:    "no Codex markers found (AGENTS.md, .codex, .agents/skills); profile can still be applied to bootstrap a Codex setup",
+		Reason:    "no Codex markers found (AGENTS.md, .codex, .agents/skills); preset can still be applied to bootstrap a Codex setup",
 	}
 }
 
-func (_ Adapter) Plan(p profile.Profile, opts apply.Options) (apply.Plan, error) {
+func (_ Adapter) Plan(p preset.Preset, opts apply.Options) (apply.Plan, error) {
 	plan := apply.Plan{
-		ProfileName: p.Name,
-		TargetName:  targetName,
-		Scope:       opts.Scope,
+		PresetName: p.Name,
+		TargetName: targetName,
+		Scope:      opts.Scope,
 	}
 	if plan.Scope == "" {
 		plan.Scope = apply.ProjectScope
@@ -75,7 +75,7 @@ func (_ Adapter) Plan(p profile.Profile, opts apply.Options) (apply.Plan, error)
 
 	cfg, ok := p.Targets[targetName]
 	if !ok || cfg.Project == nil {
-		return plan, fmt.Errorf("profile %q does not define codex project files", p.Name)
+		return plan, fmt.Errorf("preset %q does not define codex project files", p.Name)
 	}
 
 	for _, file := range cfg.Project.Files {
@@ -102,7 +102,7 @@ func (_ Adapter) Plan(p profile.Profile, opts apply.Options) (apply.Plan, error)
 			preview := "create dotx-managed section"
 			if existsInProject(opts.ProjectRoot, file.Destination) {
 				kind = apply.UpdateOperation
-				preview = fmt.Sprintf("replace managed section: profile=%s target=%s", p.Name, targetName)
+				preview = fmt.Sprintf("replace managed section: preset=%s target=%s", p.Name, targetName)
 			}
 			plan.Operations = append(plan.Operations, apply.Operation{
 				Kind:        kind,
@@ -135,7 +135,7 @@ func (_ Adapter) Plan(p profile.Profile, opts apply.Options) (apply.Plan, error)
 				Source:      file.Source,
 				Destination: filepath.Clean(file.Destination),
 				Strategy:    file.Strategy,
-				Preview:     "copy profile source to destination",
+				Preview:     "copy preset source to destination",
 			})
 		default:
 			plan.Diagnostics = append(plan.Diagnostics, apply.Diagnostic{

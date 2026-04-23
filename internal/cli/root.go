@@ -11,10 +11,10 @@ import (
 func NewRootCommand(out, errOut io.Writer) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "dotx",
-		Short: "dotx manages reusable profiles for AI coding agents.",
-		Long: `dotx manages reusable profiles for AI coding agents.
+		Short: "dotx manages reusable presets for AI coding agents.",
+		Long: `dotx manages reusable presets for AI coding agents.
 
-v0.1 currently focuses on profile operations and local Codex project projections.`,
+v0.1 currently focuses on preset operations and local Codex project projections.`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return cmd.Help()
 		},
@@ -27,8 +27,10 @@ v0.1 currently focuses on profile operations and local Codex project projections
 
 	cmd.AddCommand(
 		NewInitCommand(),
-		NewProfileCommand(),
-		NewApplyCommand(),
+		NewNewCommand(),
+		NewListCommand(),
+		NewShowCommand(),
+		NewUseCommand(),
 		NewStatusCommand(),
 		NewUndoCommand(),
 	)

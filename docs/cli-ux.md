@@ -4,16 +4,16 @@ dotx should be explicit, calm, and reversible.
 
 ## Defaults
 
-- Applying a profile targets the current project by default.
+- Using a preset targets the current project by default.
 - Global writes require an explicit `--global` flag.
 - Without `--yes`, write operations ask for confirmation.
 - `--dry-run` never writes files.
 - All write operations create a backup first.
 
-## Apply Output
+## Use Output
 
 ```txt
-Apply profile: senior-reviewer
+Use preset: senior-reviewer
 Target: codex
 Scope: project
 
@@ -26,7 +26,7 @@ Plan:
 Backup:
   .dotx/backups/2026-04-23T23-18-04
 
-Apply changes? [y/N]
+Use this preset? [y/N]
 ```
 
 ## Conflict Output
@@ -51,7 +51,7 @@ Detected targets:
   Claude    not configured
   OpenCode  not configured
 
-Applied profiles:
+Active presets:
   senior-reviewer -> codex
     files: 4
     backup: available
@@ -63,14 +63,15 @@ Primary commands:
 
 ```bash
 dotx init
-dotx profile new senior-reviewer
-dotx profile list
-dotx profile show senior-reviewer
-dotx apply senior-reviewer --to codex --dry-run
-dotx apply senior-reviewer --to codex
+dotx new senior-reviewer
+dotx list
+dotx show senior-reviewer
+dotx use senior-reviewer --to codex --dry-run
+dotx use senior-reviewer --to codex
 dotx status
 dotx undo
 ```
 
-Aliases may exist later, but docs should prefer `apply` over `use` because it
-honestly describes file changes.
+Aliases may exist later, but docs should prefer `use` because the product
+language is "select and activate a preset." The implementation can still show
+the underlying file plan before anything is written.

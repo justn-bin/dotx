@@ -9,8 +9,8 @@ import (
 func NewUndoCommand() *cobra.Command {
 	return &cobra.Command{
 		Use:   "undo",
-		Short: "Undo the last profile application",
-		Long:  "Undo reverts to the most recent backup recorded by an apply operation.",
+		Short: "Undo the last preset use",
+		Long:  "Undo reverts to the most recent backup recorded by a use operation.",
 		Args:  cobra.NoArgs,
 		RunE:  runUndo,
 	}

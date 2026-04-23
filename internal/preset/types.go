@@ -1,6 +1,6 @@
-package profile
+package preset
 
-type Profile struct {
+type Preset struct {
 	Name        string            `yaml:"name" json:"name"`
 	Version     string            `yaml:"version" json:"version"`
 	Description string            `yaml:"description" json:"description"`

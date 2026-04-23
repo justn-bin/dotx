@@ -1,14 +1,14 @@
-# Profile Schema
+# Preset Schema
 
-Profiles live under the dotx store:
+Presets live under the dotx store:
 
 ```txt
-~/.dotx/profiles/<name>/
-  profile.yaml
+~/.dotx/presets/<name>/
+  preset.yaml
   ...
 ```
 
-The schema is target-oriented so a single profile can project differently into
+The schema is target-oriented so a single preset can project differently into
 Codex, Claude Code, OpenCode, and other tools.
 
 ```yaml
@@ -40,7 +40,7 @@ targets:
 
 ## File Entry
 
-- `src`: path inside the profile directory.
+- `src`: path inside the preset directory.
 - `dest`: project-relative destination path.
 - `strategy`: merge/copy strategy.
 - `optional`: if true, missing `src` is skipped instead of failing.
@@ -57,9 +57,9 @@ targets:
 Managed Markdown content uses markers:
 
 ```md
-<!-- dotx:start profile=senior-reviewer target=codex -->
+<!-- dotx:start preset=senior-reviewer target=codex -->
 ...
 <!-- dotx:end -->
 ```
 
-Re-applying the same profile updates only the matching managed section.
+Using the same preset again updates only the matching managed section.

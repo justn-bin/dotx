@@ -5,21 +5,21 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/bssm-oss/dotx/internal/profile"
+	"github.com/bssm-oss/dotx/internal/preset"
 )
 
-func makeProfile(name string) profile.Profile {
-	return profile.Profile{
+func makePreset(name string) preset.Preset {
+	return preset.Preset{
 		Name:    name,
 		Version: "0.1.0",
-		Targets: map[string]profile.Target{
+		Targets: map[string]preset.Target{
 			"codex": {
-				Project: &profile.Scope{
-					Files: []profile.File{
+				Project: &preset.Scope{
+					Files: []preset.File{
 						{
 							Source:      "instructions/AGENTS.md",
 							Destination: "AGENTS.md",
-							Strategy:    profile.StrategyMarkdownSection,
+							Strategy:    preset.StrategyMarkdownSection,
 						},
 					},
 				},
@@ -37,7 +37,7 @@ func TestStoreLoadSaveList(t *testing.T) {
 		t.Fatalf("New() unexpected error: %v", err)
 	}
 
-	p := makeProfile("senior-reviewer")
+	p := makePreset("senior-reviewer")
 	if err := s.Save("senior-reviewer", p); err != nil {
 		t.Fatalf("Save() unexpected error: %v", err)
 	}
@@ -47,7 +47,7 @@ func TestStoreLoadSaveList(t *testing.T) {
 		t.Fatalf("Load() unexpected error: %v", err)
 	}
 	if !reflect.DeepEqual(p, loaded) {
-		t.Fatalf("loaded profile doesn't match saved profile")
+		t.Fatalf("loaded preset doesn't match saved preset")
 	}
 
 	paths, err := s.List()
@@ -67,13 +67,13 @@ func TestStoreSaveRejectsNameMismatch(t *testing.T) {
 		t.Fatalf("New() unexpected error: %v", err)
 	}
 
-	p := makeProfile("reviewer-a")
+	p := makePreset("reviewer-a")
 	if err := s.Save("reviewer-b", p); err == nil {
 		t.Fatal("expected save name mismatch error")
 	}
 }
 
-func TestStoreLoadMissingProfile(t *testing.T) {
+func TestStoreLoadMissingPreset(t *testing.T) {
 	t.Parallel()
 
 	s, err := New(t.TempDir())
@@ -82,13 +82,13 @@ func TestStoreLoadMissingProfile(t *testing.T) {
 	}
 
 	if _, err := s.Load("unknown"); err == nil {
-		t.Fatal("expected missing profile error")
-	} else if err != ErrProfileNotFound {
-		t.Fatalf("expected ErrProfileNotFound, got %T: %v", err, err)
+		t.Fatal("expected missing preset error")
+	} else if err != ErrPresetNotFound {
+		t.Fatalf("expected ErrPresetNotFound, got %T: %v", err, err)
 	}
 }
 
-func TestStoreDefaultsToHomeProfiles(t *testing.T) {
+func TestStoreDefaultsToHomePresets(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 
@@ -97,13 +97,13 @@ func TestStoreDefaultsToHomeProfiles(t *testing.T) {
 		t.Fatalf("DefaultRoot() unexpected error: %v", err)
 	}
 
-	want := filepath.Join(home, ".dotx", "profiles")
+	want := filepath.Join(home, ".dotx", "presets")
 	if root != want {
 		t.Fatalf("default root mismatch: got %q, want %q", root, want)
 	}
 }
 
-func TestProfilePath(t *testing.T) {
+func TestPresetPath(t *testing.T) {
 	t.Parallel()
 
 	root := t.TempDir()
@@ -112,11 +112,11 @@ func TestProfilePath(t *testing.T) {
 		t.Fatalf("New() unexpected error: %v", err)
 	}
 
-	path, err := s.ProfilePath("alpha")
+	path, err := s.PresetPath("alpha")
 	if err != nil {
-		t.Fatalf("ProfilePath() unexpected error: %v", err)
+		t.Fatalf("PresetPath() unexpected error: %v", err)
 	}
-	want := filepath.Join(root, "alpha", profile.ProfileFileName)
+	want := filepath.Join(root, "alpha", preset.PresetFileName)
 	if path != want {
 		t.Fatalf("expected path %q, got %q", want, path)
 	}

@@ -6,33 +6,33 @@ import (
 	"github.com/spf13/cobra"
 )
 
-func NewApplyCommand() *cobra.Command {
+func NewUseCommand() *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "apply <profile>",
-		Short: "Apply a profile to a target",
-		Long: `Apply applies the selected profile and prints a planned set of changes.
+		Use:   "use <preset>",
+		Short: "Use a preset with a target",
+		Long: `Use activates the selected preset for a target and prints a planned set of changes.
 
 The CLI is intentionally reversible and confirms before writing unless --yes is set.`,
 		Args: cobra.ExactArgs(1),
-		RunE: runApply,
+		RunE: runUse,
 	}
 
-	cmd.Flags().String("to", "", "Target to apply to (required, e.g. --to codex)")
+	cmd.Flags().String("to", "", "Target to use (required, e.g. --to codex)")
 	cmd.Flags().Bool("dry-run", false, "Show the planned changes without writing files")
-	cmd.Flags().Bool("yes", false, "Skip confirmation before applying")
+	cmd.Flags().Bool("yes", false, "Skip confirmation before writing")
 	_ = cmd.MarkFlagRequired("to")
 
 	return cmd
 }
 
-func runApply(cmd *cobra.Command, args []string) error {
-	profileName := args[0]
+func runUse(cmd *cobra.Command, args []string) error {
+	presetName := args[0]
 
 	to, _ := cmd.Flags().GetString("to")
 	dryRun, _ := cmd.Flags().GetBool("dry-run")
 	yes, _ := cmd.Flags().GetBool("yes")
 
-	fmt.Fprintln(cmd.OutOrStdout(), "Apply profile:", profileName)
+	fmt.Fprintln(cmd.OutOrStdout(), "Use preset:", presetName)
 	fmt.Fprintln(cmd.OutOrStdout(), "Target:", to)
 	fmt.Fprintln(cmd.OutOrStdout(), "Scope: project")
 	fmt.Fprintln(cmd.OutOrStdout(), "")
@@ -49,7 +49,7 @@ func runApply(cmd *cobra.Command, args []string) error {
 	}
 
 	fmt.Fprintln(cmd.OutOrStdout(), "")
-	fmt.Fprintln(cmd.OutOrStdout(), "Apply changes? [y/N]")
+	fmt.Fprintln(cmd.OutOrStdout(), "Use this preset? [y/N]")
 	if yes {
 		fmt.Fprintln(cmd.OutOrStdout(), "Auto-affirmed by --yes.")
 	}

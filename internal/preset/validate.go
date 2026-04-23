@@ -1,4 +1,4 @@
-package profile
+package preset
 
 import (
 	"fmt"
@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-var validProfileName = regexp.MustCompile(`^[A-Za-z0-9](?:[A-Za-z0-9._-]{0,62}[A-Za-z0-9])?$`)
+var validPresetName = regexp.MustCompile(`^[A-Za-z0-9](?:[A-Za-z0-9._-]{0,62}[A-Za-z0-9])?$`)
 
 var supportedStrategies = map[string]struct{}{
 	StrategyMarkdownSection: {},
@@ -17,7 +17,7 @@ var supportedStrategies = map[string]struct{}{
 	StrategyCopyDir:         {},
 }
 
-// ValidationError represents one invalid profile field.
+// ValidationError represents one invalid preset field.
 type ValidationError struct {
 	Path    string
 	Message string
@@ -27,7 +27,7 @@ func (e ValidationError) Error() string {
 	return e.Path + ": " + e.Message
 }
 
-// ValidationErrors represents multiple validation problems discovered in a profile.
+// ValidationErrors represents multiple validation problems discovered in a preset.
 type ValidationErrors []ValidationError
 
 func (e ValidationErrors) Error() string {
@@ -35,7 +35,7 @@ func (e ValidationErrors) Error() string {
 	for _, err := range e {
 		msgs = append(msgs, err.Error())
 	}
-	return "profile validation failed: " + strings.Join(msgs, "; ")
+	return "preset validation failed: " + strings.Join(msgs, "; ")
 }
 
 func IsSupportedStrategy(strategy string) bool {
@@ -47,13 +47,13 @@ func ValidateName(name string) error {
 	if strings.TrimSpace(name) == "" {
 		return ValidationError{Path: "name", Message: "must not be empty"}
 	}
-	if !validProfileName.MatchString(name) {
+	if !validPresetName.MatchString(name) {
 		return ValidationError{Path: "name", Message: "must match [A-Za-z0-9._-] pattern"}
 	}
 	return nil
 }
 
-func Validate(p Profile) error {
+func Validate(p Preset) error {
 	errors := make(ValidationErrors, 0)
 
 	if err := ValidateName(p.Name); err != nil {

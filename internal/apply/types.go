@@ -49,7 +49,7 @@ type Diagnostic struct {
 }
 
 type Plan struct {
-	ProfileName string
+	PresetName  string
 	TargetName  string
 	Scope       Scope
 	Operations  []Operation

@@ -1,6 +1,6 @@
 # Target Adapters
 
-Target adapters translate a profile into a plan for a specific AI coding tool.
+Target adapters translate a preset into a plan for a specific AI coding tool.
 They should not write files directly.
 
 ## Interface Contract
@@ -8,7 +8,7 @@ They should not write files directly.
 Each adapter:
 
 - detects whether the target is relevant in the current project
-- validates profile entries for that target
+- validates preset entries for that target
 - emits file operations
 - emits diagnostics for unsupported or risky entries
 
@@ -30,16 +30,18 @@ Recommended strategies:
 
 Do not merge hooks or rules in v0.1.
 
-## Future Adapters
+## v0.2 Claude Code
 
-Claude Code:
+Claude Code project scope destinations:
 
 - `CLAUDE.md`
 - `.claude/settings.json`
 - `.claude/skills/*/SKILL.md`
 - `.claude/agents/*.md`
 
-OpenCode:
+## v0.3 OpenCode
+
+OpenCode project scope destinations:
 
 - `AGENTS.md`
 - `opencode.json`
@@ -47,8 +49,28 @@ OpenCode:
 - `.opencode/commands/*.md`
 - `.opencode/skills/*/SKILL.md`
 
-Cursor:
+## v0.4 Gemini CLI
+
+Gemini CLI project scope destinations:
+
+- `GEMINI.md`
+- `.gemini/settings.json`
+- `.gemini/commands/*.toml`
+- `.gemini/extensions/*/gemini-extension.json`
+
+## v0.4 GitHub Copilot CLI
+
+GitHub Copilot project scope destinations:
 
 - `AGENTS.md`
-- `.cursor/rules/*.mdc`
-- `.cursorrules` as legacy import only
+- `.github/copilot-instructions.md`
+- `.github/instructions/*.instructions.md`
+- `.github/agents/*.agent.md`
+- `.github/skills/*/SKILL.md`
+- `.agents/skills/*/SKILL.md`
+
+## v0.5 Merge And Layering
+
+v0.5 introduces multi-preset composition. Until then, target adapters should
+plan one preset at a time and report conflicts instead of resolving
+cross-preset ordering.

@@ -7,10 +7,10 @@ import (
 	"path/filepath"
 	"sort"
 
-	"github.com/bssm-oss/dotx/internal/profile"
+	"github.com/bssm-oss/dotx/internal/preset"
 )
 
-var ErrProfileNotFound = errors.New("profile not found")
+var ErrPresetNotFound = errors.New("preset not found")
 
 type Store struct {
 	root string
@@ -35,60 +35,60 @@ func DefaultRoot() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(home, ".dotx", "profiles"), nil
+	return filepath.Join(home, ".dotx", "presets"), nil
 }
 
-func (s *Store) ProfileDir(name string) (string, error) {
-	if err := profile.ValidateName(name); err != nil {
+func (s *Store) PresetDir(name string) (string, error) {
+	if err := preset.ValidateName(name); err != nil {
 		return "", err
 	}
 	return filepath.Join(s.root, name), nil
 }
 
-func (s *Store) ProfilePath(name string) (string, error) {
-	dir, err := s.ProfileDir(name)
+func (s *Store) PresetPath(name string) (string, error) {
+	dir, err := s.PresetDir(name)
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(dir, profile.ProfileFileName), nil
+	return filepath.Join(dir, preset.PresetFileName), nil
 }
 
-func (s *Store) Load(name string) (profile.Profile, error) {
-	if err := profile.ValidateName(name); err != nil {
-		return profile.Profile{}, err
+func (s *Store) Load(name string) (preset.Preset, error) {
+	if err := preset.ValidateName(name); err != nil {
+		return preset.Preset{}, err
 	}
 
-	path, err := s.ProfilePath(name)
+	path, err := s.PresetPath(name)
 	if err != nil {
-		return profile.Profile{}, err
+		return preset.Preset{}, err
 	}
-	p, err := profile.LoadFile(path)
+	p, err := preset.LoadFile(path)
 	if err != nil {
 		if os.IsNotExist(err) {
-			return profile.Profile{}, ErrProfileNotFound
+			return preset.Preset{}, ErrPresetNotFound
 		}
-		return profile.Profile{}, err
+		return preset.Preset{}, err
 	}
 	return p, nil
 }
 
-func (s *Store) Save(name string, p profile.Profile) error {
-	if err := profile.ValidateName(name); err != nil {
+func (s *Store) Save(name string, p preset.Preset) error {
+	if err := preset.ValidateName(name); err != nil {
 		return err
 	}
-	if err := profile.Validate(p); err != nil {
+	if err := preset.Validate(p); err != nil {
 		return err
 	}
 	if p.Name != name {
-		return fmt.Errorf("profile name mismatch: %q != %q", p.Name, name)
+		return fmt.Errorf("preset name mismatch: %q != %q", p.Name, name)
 	}
 
-	path, err := s.ProfilePath(name)
+	path, err := s.PresetPath(name)
 	if err != nil {
 		return err
 	}
 
-	return profile.SaveFile(path, p)
+	return preset.SaveFile(path, p)
 }
 
 func (s *Store) List() ([]string, error) {

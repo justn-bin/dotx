@@ -18,7 +18,7 @@ func TestMergeMarkdownSectionAppendAndUpdateIdempotent(t *testing.T) {
 		t.Fatalf("write target: %v", err)
 	}
 
-	source := []byte("## dotx\nsection from profile\n")
+	source := []byte("## dotx\nsection from preset\n")
 	current, err := os.ReadFile(target)
 	if err != nil {
 		t.Fatalf("read target: %v", err)
@@ -31,7 +31,7 @@ func TestMergeMarkdownSectionAppendAndUpdateIdempotent(t *testing.T) {
 	if !changed {
 		t.Fatal("expected first merge to change file")
 	}
-	if !strings.Contains(string(merged), "<!-- dotx:start profile=senior-reviewer target=codex -->") {
+	if !strings.Contains(string(merged), "<!-- dotx:start preset=senior-reviewer target=codex -->") {
 		t.Fatal("expected managed marker in merged markdown")
 	}
 
@@ -58,7 +58,7 @@ func TestMergeMarkdownSectionReplacesExistingSection(t *testing.T) {
 	target := filepath.Join(root, "AGENTS.md")
 	existing := []byte(strings.Join([]string{
 		"README",
-		"<!-- dotx:start profile=senior-reviewer target=codex -->",
+		"<!-- dotx:start preset=senior-reviewer target=codex -->",
 		"old",
 		"<!-- dotx:end -->",
 		"",
