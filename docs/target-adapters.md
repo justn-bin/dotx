@@ -12,7 +12,11 @@ Each adapter:
 - emits file operations
 - emits diagnostics for unsupported or risky entries
 
-## v0.1 Codex Adapter
+## Shipped Adapters
+
+The sections below describe the target adapters shipped through v0.4.
+
+## Codex
 
 Project scope destinations:
 
@@ -28,9 +32,9 @@ Recommended strategies:
 - `.codex/agents/*.toml`: `copy-file`
 - `.agents/skills/*`: `copy-dir`
 
-Do not merge hooks or rules in v0.1.
+Do not merge hooks or rules yet.
 
-## v0.2 Claude Code
+## Claude Code
 
 Claude Code project scope destinations:
 
@@ -39,17 +43,16 @@ Claude Code project scope destinations:
 - `.claude/agents/reviewer.md`
 - `.claude/skills/reviewer/SKILL.md`
 
-## v0.3 OpenCode
+## OpenCode
 
 OpenCode project scope destinations:
 
 - `AGENTS.md`
 - `opencode.json`
 - `.opencode/agents/*.md`
-- `.opencode/commands/*.md`
 - `.opencode/skills/*/SKILL.md`
 
-## v0.4 Gemini CLI
+## Gemini CLI
 
 Gemini CLI project scope destinations:
 
@@ -58,7 +61,7 @@ Gemini CLI project scope destinations:
 - `.gemini/commands/review.toml`
 - `.gemini/agents/reviewer.md`
 
-## v0.4 GitHub Copilot CLI
+## GitHub Copilot
 
 GitHub Copilot project scope destinations:
 

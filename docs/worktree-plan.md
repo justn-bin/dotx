@@ -1,4 +1,7 @@
-# Worktree Plan
+# Historical Worktree Plan
+
+This document is an archive of the initial v0.1 implementation split. It is
+kept for project history, not as the current delivery plan.
 
 Create all implementation worktrees from `codex/v0.1-contract`.
 

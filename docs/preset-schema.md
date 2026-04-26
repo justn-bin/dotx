@@ -45,10 +45,11 @@ targets:
 - `strategy`: merge/copy strategy.
 - `optional`: if true, missing `src` is skipped instead of failing.
 
-## v0.1 Strategies
+## Current Strategies
 
 - `markdown-section`: replace or append a dotx-managed Markdown section.
 - `toml-merge`: deep merge TOML tables; preserve existing keys by default.
+- `json-merge`: deep merge JSON objects; preserve existing keys by default.
 - `copy-file`: copy if missing, replace only when dotx owns the destination.
 - `copy-dir`: copy a directory; conflict if unmanaged destination files exist.
 

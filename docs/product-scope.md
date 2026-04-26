@@ -3,7 +3,7 @@
 ## Positioning
 
 dotx manages reusable presets for AI coding agents such as Codex, Claude Code,
-OpenCode, Gemini CLI, GitHub Copilot CLI, and later editor-native tools.
+OpenCode, Gemini CLI, GitHub Copilot, and later editor-native tools.
 
 The product should feel less like a file copier and more like a safe preset
 manager:
@@ -24,10 +24,10 @@ manager:
 - Operation: one planned file-system change.
 - Backup: a restorable snapshot captured before write operations.
 
-## v0.4
+## Current Shipped Scope
 
-v0.4 supports Codex, Claude Code, OpenCode, Gemini CLI, and GitHub Copilot
-project presets.
+Current releases support Codex, Claude Code, OpenCode, Gemini CLI, and GitHub
+Copilot project presets.
 
 Commands:
 
@@ -79,13 +79,12 @@ Supported GitHub Copilot project files:
 - `.github/instructions/review.instructions.md`
 - `.github/agents/reviewer.agent.md`
 
-Out of scope for v0.4:
+Still out of scope:
 
 - community registry
 - global preset application
 - automatic hook/rule merge
 - executable plugin installation
-- release packaging
 
 ## v0.5+
 

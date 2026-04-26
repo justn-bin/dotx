@@ -13,7 +13,7 @@ func NewInitCommand() *cobra.Command {
 	return &cobra.Command{
 		Use:   "init",
 		Short: "Initialize dotx in the current project",
-		Long: `Create the default project layout that dotx expects for v0.1 workflows.
+		Long: `Create the default project layout that dotx expects for preset workflows.
 
 This creates the local .dotx state and backup directories.`,
 		Args: cobra.NoArgs,

@@ -16,7 +16,8 @@ func NewRootCommand(out, errOut io.Writer) *cobra.Command {
 		Version: version.String(),
 		Long: `dotx manages reusable presets for AI coding agents.
 
-v0.1 currently focuses on preset operations and local Codex project projections.`,
+Current releases support project presets for Codex, Claude Code, OpenCode,
+Gemini CLI, and GitHub Copilot, with backup, status, and undo workflows.`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return cmd.Help()
 		},

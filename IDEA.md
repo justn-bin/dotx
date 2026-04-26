@@ -40,7 +40,7 @@ dotx는 단순 파일 복사 도구가 아니라 "안전한 프리셋 매니저"
 | v0.1 | Codex 프로젝트 프리셋 |
 | v0.2 | Claude Code 프리셋 |
 | v0.3 | OpenCode 프리셋 |
-| v0.4 | Gemini CLI, GitHub Copilot CLI |
+| v0.4 | Gemini CLI, GitHub Copilot |
 | v0.5 | 여러 프리셋 merge/layering, 충돌 해결 UX |
 | v1.0 | registry, install/search/publish, 검증된 프리셋 배포 |
 
@@ -50,7 +50,7 @@ dotx는 단순 파일 복사 도구가 아니라 "안전한 프리셋 매니저"
 - Claude Code: SuperClaude, oh-my-claudecode, BMAD, Superpowers, Claude skills
 - OpenCode: oh-my-openagent, awesome-opencode
 - Gemini CLI: `GEMINI.md`, `.gemini/settings.json`, `.gemini/commands/*.toml`, extensions
-- GitHub Copilot CLI/agent UX: `AGENTS.md`, `.github/copilot-instructions.md`, custom instructions, agents, skills
+- GitHub Copilot agent UX: `AGENTS.md`, `.github/copilot-instructions.md`, custom instructions, agents, skills
 
 ## CLI 설계
 
